@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin{% endblock %} · KU-VC Admin Portal</title>
+  <link rel="icon" href="/static/ku/ku_logo.png">
+  <link rel="stylesheet" href="/static/ku/ku.css?v={{ asset_v }}">
+  <script src="/static/ku/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="/">
+      <img src="/static/ku/ku_logo.png" alt="">
+      <span>KU-VC Admin Portal<small>Credential issuer back office · localhost only</small></span>
+    </a>
+    <span class="app-role role-issuer" title="The issuer's back office: its own app, this laptop only">Issuer · :8501</span>
+    <nav class="nav">
+      <a href="/" class="{{ 'active' if nav == 'dash' }}">Dashboard</a>
+      <a href="/students" class="{{ 'active' if nav == 'students' }}">Students</a>
+      <a href="/credentials" class="{{ 'active' if nav == 'creds' }}">Issued credentials</a>
+      <a href="{{ config.PUBLIC_WALLET_URL }}/">Student wallet</a>
+      <a href="{{ config.PUBLIC_VERIFIER_URL }}/">Verifier desks</a>
+      <a href="{{ config.PUBLIC_HOME_URL }}/docs">How it works</a>
+    </nav>
+    <span class="env-badge">POC · SYNTHETIC DATA</span>
+  </div>
+</header>
+<main>
+  {% if flash and flash[0] %}<div class="flash {{ flash[1] }}">{{ flash[0] }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">Kathmandu University DPI AI Lab · MOSIP Inji 1.0.0-rc.1 · Issuer did:web:ashimst.github.io:ku-vc · Apache 2.0</footer>
+</body>
+</html>

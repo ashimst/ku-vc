@@ -1,0 +1,39 @@
+{
+  "credentialSubject": {
+    "allergies": "Dust mites",
+    "vaccinations": "Hepatitis B (2026-01-20); Td (2025-12-29); COVID-19 (2025-06-26)",
+    "issuing_clinic": "KU Health Clinic (synthetic)",
+    "student_id": "KU-2025-SOE-0016",
+    "blood_group": "AB+",
+    "fitness_for_sports": "fit",
+    "last_checkup_date": "2026-04-01",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6InZZVXFmTXUyVlBGQjRXQklpVWJ2NDNzMkFUdzVLM3g1V3owWDdvNzJnMWMiLCJ5IjoiYjRBeXVETm1wb0VrbUtKNnZBZmsxUWJHczd0NDgtNlhVc1hMRFB5VzhMQSJ9#0"
+  },
+  "validUntil": "2028-11-26T13:51:38.867Z",
+  "validFrom": "2026-11-27T13:51:38.867Z",
+  "id": "https://ashimst.github.io/ku-vc/credentials/92b1d256-b18f-4190-8174-174f4157b0cf",
+  "type": [
+    "VerifiableCredential",
+    "KUStudentHealthCredential"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://ashimst.github.io/ku-vc/contexts/ku-student-health-context.json",
+    "https://w3id.org/security/suites/ed25519-2020/v1"
+  ],
+  "issuer": "did:web:ashimst.github.io:ku-vc",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "52685",
+    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#52685",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91"
+  },
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-11-27T13:51:38Z",
+    "proofPurpose": "assertionMethod",
+    "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
+    "proofValue": "z5qiDEE2YvF5HDFLfy7PSwvt7Gce475m6ScLP11z576jaK8vr6sGYnPCi8LwskzKhSYS9UuLWMHuj27HTep4rQXA4"
+  }
+}

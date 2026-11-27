@@ -1,0 +1,17 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets, private keys & local env
+infra/.env
+infra/certs/*.p12
+auth-service/auth_key.pem
+
+# Backups & logs
+infra/backups/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db

@@ -1,0 +1,42 @@
+{% extends "site_base.html" %}
+{% block title %}Student wallet{% endblock %}
+{% block footer %}Student wallet · its own app and browser origin · the holder key never leaves this browser{% endblock %}
+{% block content %}
+<h1>Student wallet <span class="ne">· विद्यार्थी वालेट</span></h1>
+<p class="sub">This wallet runs in your browser. It creates its own key on this device, receives credentials from
+  Kathmandu University over OpenID4VCI, and keeps them here. The right-hand panel shows every issuance step as it happens.
+  <a href="{{ config.PUBLIC_HOME_URL }}/docs/wallets">How the wallet works</a></p>
+
+<div class="wallet-layout">
+  <section class="phone" aria-label="Wallet">
+    <div class="phone-notch"></div>
+    <div class="phone-screen" id="screen" aria-live="polite">
+      <div class="w-empty"><span class="spinner"></span> Opening wallet…</div>
+    </div>
+  </section>
+
+  <section class="card trace" aria-label="Issuance, step by step">
+    <div class="row">
+      <h2 style="margin:0" id="trace-title">Issuance, step by step <span class="ne">· जारी प्रक्रिया</span></h2>
+      <span class="spacer"></span>
+      <label class="pace"><input type="checkbox" id="pace" checked> Presentation pace</label>
+    </div>
+    <p class="trace-intro" id="trace-intro">Press <b>Add credential</b> in the wallet. Each step below lights up as the wallet,
+      KU's sign-in service and MOSIP Inji Certify talk to each other. Times are measured, not simulated.</p>
+    <ol class="steps" id="steps"></ol>
+    <p class="fine">With <i>Presentation pace</i> on, the panel pauses briefly between steps so an audience can follow.
+      The calls themselves are not slowed down.</p>
+  </section>
+</div>
+
+<script type="application/json" id="wallet-config">{{ {
+  "labels": label_map,
+  "types": wallet_types,
+  "desks": wallet_desks,
+  "verifier_url": config.PUBLIC_VERIFIER_URL,
+} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="/static/vendor/jsonld.min.js"></script>
+<script src="/static/wallet.js?v={{ asset_v }}"></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{
+  "credentialSubject": {
+    "full_name": "Kabita Bista",
+    "valid_until": "2027-08-31",
+    "school": "School of Arts",
+    "student_id": "KU-2023-SOA-0006",
+    "fitness_for_sports": "unfit",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJiMW5xWkM5ZktxSGM1em5yV0Rnd2FQRE1iLXZyckZnb0hDejdJQzE2dDgiLCJ5IjoiR1ZoRUdiOGNQWHhTZm1xRF9HSTZSdDdHWUQ5UXlfRUQzUlV4QUE1R21IayJ9#0"
+  },
+  "validUntil": "2027-08-31T23:59:59Z",
+  "validFrom": "2026-11-27T13:51:39.281Z",
+  "id": "https://ashimst.github.io/ku-vc/credentials/24c22c7a-9d1e-4cfc-aa7a-068b3e5fbc9c",
+  "type": [
+    "VerifiableCredential",
+    "KUStudentFitnessCredential"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://ashimst.github.io/ku-vc/contexts/ku-student-fitness-context.json",
+    "https://w3id.org/security/suites/ed25519-2020/v1"
+  ],
+  "issuer": "did:web:ashimst.github.io:ku-vc",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "24983",
+    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#24983",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91"
+  },
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-11-27T13:51:39Z",
+    "proofPurpose": "assertionMethod",
+    "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
+    "proofValue": "zzhSUBvi2RnBAhPTyE7hwyc22XQsKYBp7wqKNavdP7Rnz2YCX7ENHvLfzCnxFDvhbVKJtcSGA52kE9zNo9GDcGiA"
+  }
+}

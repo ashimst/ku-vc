@@ -1,0 +1,36 @@
+# Cloudflare Tunnel template for KU-VC (NOT enabled by default).
+#
+# Exposes ONLY the public-facing services over HTTPS so phones can scan and verify.
+# NEVER add: Issuer portal (8501), Certify direct (8090), Mimoto (8099), Postgres, Redis.
+# The student wallet (8503) also needs ku-auth's sign-in page (8088) published, and PUBLIC_AUTH_URL /
+# PUBLIC_WALLET_URL / PUBLIC_VERIFY_API_URL set to the public hostnames.
+#
+# Setup (one-time, needs a free Cloudflare account + a domain):
+#   cloudflared tunnel login
+#   cloudflared tunnel create ku-vc
+#   cp config.yml.example ~/.cloudflared/config.yml   # then edit <TUNNEL-ID> and hostnames
+#   cloudflared tunnel route dns ku-vc verify.example.org   (repeat per hostname)
+#   cloudflared tunnel run ku-vc
+# Then put the public URLs in infra/.env (PUBLIC_VERIFY_URL, PUBLIC_VERIFIER_PAGES_URL, …) and ./start.sh.
+# For external verifiers to check revocation, Certify's domain URL must also be public BEFORE issuing
+# (see KNOWN_LIMITATIONS.md #3).
+
+tunnel: <TUNNEL-ID>
+credentials-file: /home/acer/.cloudflared/<TUNNEL-ID>.json
+
+ingress:
+  - hostname: verifier.example.org        # KU verifier desks
+    service: http://127.0.0.1:8502
+  # - hostname: student.example.org       # KU student wallet (see note above)
+  #   service: http://127.0.0.1:8503
+  # - hostname: demo.example.org          # demo home + docs
+  #   service: http://127.0.0.1:8500
+  - hostname: verify.example.org          # MOSIP Inji Verify UI
+    service: http://127.0.0.1:3000
+  - hostname: verify-api.example.org      # MOSIP Inji Verify service
+    service: http://127.0.0.1:8080
+  - hostname: wallet.example.org          # MOSIP Inji Web
+    service: http://127.0.0.1:3004
+  - hostname: issuer.example.org          # Inji Certify (via nginx)
+    service: http://127.0.0.1:8091
+  - service: http_status:404              # everything else (incl. the Admin Portal) is unreachable

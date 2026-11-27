@@ -1,0 +1,20 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "type": "@type",
+    "schema": "https://schema.org/",
+    "KUStudentIDCredential": {
+      "@id": "https://ashimst.github.io/ku-vc/contexts/ku-student-id-context.json#KUStudentIDCredential"
+    },
+    "student_id": "schema:identifier",
+    "full_name": "schema:name",
+    "date_of_birth": "schema:birthDate",
+    "gender": "schema:gender",
+    "school": "schema:department",
+    "programme": "schema:educationalCredentialAwarded",
+    "enrolment_year": "schema:startDate",
+    "valid_until": "schema:expires",
+    "photo": "schema:image"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "issuanceDate": "2026-11-27T09:37:05.106Z",
+  "credentialSubject": {
+    "allergies": "Dust mites",
+    "vaccinations": "Hepatitis B (2026-01-20); Td (2025-12-29); COVID-19 (2025-06-26)",
+    "issuing_clinic": "KU Health Clinic (synthetic)",
+    "student_id": "KU-2025-SOE-0016",
+    "blood_group": "AB+",
+    "fitness_for_sports": "fit",
+    "last_checkup_date": "2026-04-01",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IkxHdHo2M1dJckdrYXgzek9mdkZGdjZwdXB2SzZKeGJMMmdVTjI1Nk1rckkiLCJ5IjoiclRHWWprQzdJcVRFb1Z6b3BsMERQVzEyY1JaNGJWNnNkdVpaU2JPaExESSJ9#0"
+  },
+  "id": "https://ashimst.github.io/ku-vc/credentials/8f74ff46-8b45-4594-b20b-7b3625989b79",
+  "type": [
+    "VerifiableCredential",
+    "KUStudentHealthCredential"
+  ],
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://ashimst.github.io/ku-vc/contexts/ku-student-health-context.json",
+    "https://w3id.org/security/suites/ed25519-2020/v1"
+  ],
+  "issuer": "did:web:ashimst.github.io:ku-vc",
+  "expirationDate": "2028-11-26T09:37:05.106Z",
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-11-27T09:37:05Z",
+    "proofPurpose": "assertionMethod",
+    "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
+    "proofValue": "z4geEKWxzXRiaoirVq4qFo2B4sPsUtU7LZt6AgYmrrzUzYhj8YU5zarN83kqv6812qBnQBxHeNisATBSme1PMqeXC"
+  }
+}

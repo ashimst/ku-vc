@@ -1,0 +1,44 @@
+{# Verification result card. Expects `decision` and `p`. #}
+{% set d = decision %}
+<div class="result {{ d.css }}" id="result">
+  <div class="verdict">
+    <span class="icon">{% if d.accepted %}✓{% elif d.css == 'revoked' %}⊘{% elif d.css == 'expired' %}⌛{% else %}✕{% endif %}</span>
+    <div>{{ d.headline_en }}<div class="ne" style="font-size:16px">{{ d.headline_ne }}</div></div>
+  </div>
+
+  {% for en, ne in d.reasons %}
+  <p style="margin:10px 0 0"><strong>{{ en }}</strong><br><span class="ne">{{ ne }}</span></p>
+  {% endfor %}
+
+  {% if d.claims %}
+  <div class="row mt" style="align-items:flex-start">
+    {% for c in d.claims if c.key == 'photo' and c.value %}
+      <img class="photo" src="{{ c.value }}" alt="Holder photo">
+    {% endfor %}
+    <div class="claims" style="flex:1">
+      {% for c in d.claims if c.key != 'photo' %}
+      <div class="claim"><div class="k">{{ c.en }} · <span class="ne">{{ c.ne }}</span></div>
+        <div class="v">{{ c.value if c.value else '—' }}</div></div>
+      {% endfor %}
+      {% if d.accepted and p.id == 'library' %}
+      <div class="claim"><div class="k">Enrolment · <span class="ne">भर्ना स्थिति</span></div>
+        <div class="v" style="color:var(--ok)">Enrolled · भर्ना भएको</div></div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <ul class="checks">
+    {% for ok, en, ne in d.checks %}<li class="{{ 'y' if ok else 'n' }}">{{ en }} <span class="ne">· {{ ne }}</span></li>{% endfor %}
+  </ul>
+  <p class="privacy-note">
+    {% if via_wallet %}
+    Presented from the student's wallet: {{ d.credential_type | replace('KUStudent', '') | replace('Credential', '') | replace('+', ' + ') }} ·
+    checked by Inji Verify (credentials and the holder's signature) · this desk is shown only the fields above.
+    {% else %}
+    {{ d.credential_type }} · checked in {{ d.duration_ms }} ms by Inji Verify ·
+    This desk is shown only: {{ (p.disclose.get(d.credential_type) or ['nothing']) | join(', ') }}.
+    {% endif %}
+    No student data is stored by the verifier.
+  </p>
+</div>

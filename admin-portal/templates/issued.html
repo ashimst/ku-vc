@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Issued credential{% endblock %}
+{% block content %}
+<p><a href="/credentials">← Issued credentials</a></p>
+<h1>{{ CREDENTIAL_TYPES[r.type].label_en if r.type in CREDENTIAL_TYPES else r.type }}
+  <span class="ne">· {{ CREDENTIAL_TYPES[r.type].label_ne if r.type in CREDENTIAL_TYPES else '' }}</span></h1>
+<p class="sub">Issued to <a href="/students/{{ r.student_id }}">{{ r.name }} ({{ r.student_id }})</a>, delivered straight into the
+  student's own wallet. KU holds no copy of this credential, only Inji Certify's ledger entry below, which is enough to revoke it.</p>
+<div class="grid g2" style="align-items:start">
+  <section class="card">
+    <h2>Ledger entry <span class="ne">· अभिलेख</span></h2>
+    <table>
+      <tr><th>Credential ID</th><td><code>{{ r.credential_id }}</code></td></tr>
+      <tr><th>Issuer</th><td><code>{{ e.issuer_id }}</code></td></tr>
+      <tr><th>Issued (UTC)</th><td>{{ r.issued.strftime('%d %b %Y %H:%M:%S') }}</td></tr>
+      <tr><th>Indexed attributes</th><td><code>{{ e.indexed_attributes | tojson }}</code></td></tr>
+      <tr><th>Status list</th><td><code>{{ r.slot[0] if r.slot else '—' }}</code></td></tr>
+      <tr><th>Status list index</th><td><code>{{ r.slot[1] if r.slot else '—' }}</code></td></tr>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Status <span class="ne">· अवस्था</span></h2>
+    {% if r.revoked %}
+      <p><span class="pill revoked">Revoked {{ r.revoked_at.strftime('%d %b %H:%M') }} UTC</span>
+      {% if r.pending %}<span class="pill warn">Publishing: verifiers see it within ~1 minute</span>{% endif %}</p>
+    {% else %}
+      <p><span class="pill ok">Valid and not revoked</span></p>
+      <form method="post" action="/issued/{{ r.lid }}/revoke" class="mt">
+        <button class="btn danger" type="submit">Revoke this credential</button>
+      </form>
+      <p class="fine mt">Revoking flips this credential's bit in KU's signed status list. The student keeps the credential,
+        but every verifier, and the student's wallet, will report it as Revoked.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+<p class="sub" style="margin:0 0 8px">{{ rows | length }} student{{ 's' if rows | length != 1 }}</p>
+<table>
+  <tr><th></th><th>Student ID</th><th>Name</th><th>School · Programme</th><th>Valid until</th><th>Status</th><th>VCs</th></tr>
+  {% for st in rows %}
+  <tr>
+    <td>{% if st.photo %}<img class="avatar" src="{{ st.photo }}" alt="">{% endif %}</td>
+    <td><a href="/students/{{ st.student_id }}"><code>{{ st.student_id }}</code></a></td>
+    <td>{{ st.full_name }}</td>
+    <td>{{ st.school | replace('School of ', '') }} · <span style="color:var(--muted)">{{ st.programme }}</span></td>
+    <td>{{ st.valid_until }}</td>
+    <td>{% if not st.is_active %}<span class="pill muted">Deactivated</span>
+        {% elif st.is_expired %}<span class="pill warn">Expired</span>
+        {% else %}<span class="pill ok">Active</span>{% endif %}</td>
+    <td>{{ counts.get(st.student_id, 0) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" style="color:var(--muted)">No students match.</td></tr>{% endfor %}
+</table>

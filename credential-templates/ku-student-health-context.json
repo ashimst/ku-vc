@@ -1,0 +1,18 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "type": "@type",
+    "schema": "https://schema.org/",
+    "KUStudentHealthCredential": {
+      "@id": "https://ashimst.github.io/ku-vc/contexts/ku-student-health-context.json#KUStudentHealthCredential"
+    },
+    "student_id": "schema:identifier",
+    "blood_group": "schema:Text",
+    "allergies": "schema:Text",
+    "vaccinations": "schema:Text",
+    "fitness_for_sports": "schema:Text",
+    "last_checkup_date": "schema:Date",
+    "issuing_clinic": "schema:hospital"
+  }
+}

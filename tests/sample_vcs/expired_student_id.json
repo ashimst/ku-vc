@@ -1,0 +1,34 @@
+{
+  "issuanceDate": "2026-11-27T09:37:08.906Z",
+  "credentialSubject": {
+    "full_name": "Aayush Lama",
+    "enrolment_year": "2020",
+    "valid_until": "2024-12-31",
+    "gender": "Male",
+    "school": "School of Science",
+    "date_of_birth": "2002-11-07",
+    "student_id": "KU-2020-SOS-0001",
+    "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAADLElEQVR4nO2cMWsUQRTH99YlEiFEOdAgy0UigodnRIh4HtilUvATWKSQ2KQxX0LQxkAKieA3MEQstEhhJYoIgkFiEZuomEIMWIhiYbFwLNnN/jczb+bNwv9X3R3Jzpvfvp3dnX2zrXs3r0Rkf2LtAEKHggAUBKAgAAUBKAhAQQAKAlAQgIIAFASgIAAFASgIQEGARDuAaH55vfoPVhZm/URSSktlwgxK2Q//srwKMvZSxJspT4Iq1MCu2vyvPc4FlXbPuGOyW6uDW0HF/oh0xtFmS3ElaE8fHHXAQytOroP82CluWfAkMEQ+g/JRejvXuGtUOINU7OxpSzaPJAVp2Sm2KOhITJCunWK7Uo5kBIVgp9i6iCMBQeHYKcZg70hyDArBToZgJLaChrsoHDsZw3gsk8hKkIsLMxfYxClziIWWPhkiUZkLCvbgymN/oHFOGmA4J11/h3gYp2qm8PzyukGy22ZQyMdXhmWEnp5q+JkPcoFJBjVieM5jM1RzkAZQEICCAAcW1LgBKMN4GFLLoLODa7eWXoyOHcu+zt1/qhVJNWqCJs/3N16uds5d1gqgJjqCkpHDycjo5qvnnV5fJYD66AhKu5e2P77d3dkea5+ID+mX4FSgE9yp6UE7PT118eqR8fbJMxe+bL5TCaMOCoJacTx+PH1y93YURWl3ptPrhyxI4RCbmOr9+LqVff6+9SHtzviPoT4KGTQ5Pfj26X32+d/fP79//Tw60YmT5MbiUvbjzueNN2uP/AdWioKg16sP81+fPViMoujxnev+I6kDbzUABxYk9TjFM8Z3SMwgAAUBKAhgIqhxw5DNFI2n03xTVBYRK14IFssIDTNoZWG2ZsPhTDyaRcJBGmAuqBFDtf0MunyNYjjo1yiGM75UYxOnWPFCaEkk9XjKVSG5LmEVkrtbBmCGbFmyfI2iriPxom2xQywERy5K2l0Vkvt35KjgX/hKWsuRu+UQTpZkeltx6KEtJ/diHlZKlm7ZxZ7gqmcA180D+OYFAN/dAeDbXwA6gvLw/UHNhnPSAAoCUBCAggAUBKAgAAUBKAhAQQAKAlAQgIIAFASgIMB/5PcxfMAZvqYAAAAASUVORK5CYII=",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6InVlLTZxaG5NZ0IzQk1fcUJLZTU2cWRYMkFTelNEZ2ZOcDVmZkJWSUZ1blEiLCJ5IjoiSmx6WXlVZFhHbm1VaHdSYXhKVUlTMG9Sd0N0S3BjLWJyU2NNaG94ZUU0YyJ9#0",
+    "programme": "BSc Environmental Science"
+  },
+  "id": "https://ashimst.github.io/ku-vc/credentials/8c129a3e-6671-43a5-bf4a-8e47878cddc8",
+  "type": [
+    "VerifiableCredential",
+    "KUStudentIDCredential"
+  ],
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://ashimst.github.io/ku-vc/contexts/ku-student-id-context.json",
+    "https://w3id.org/security/suites/ed25519-2020/v1"
+  ],
+  "issuer": "did:web:ashimst.github.io:ku-vc",
+  "expirationDate": "2024-12-31T23:59:59Z",
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-11-27T09:37:08Z",
+    "proofPurpose": "assertionMethod",
+    "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
+    "proofValue": "z5QKp9ANPouYRKJbFN7Mn8XCSUWxhqP515qqUDNurjdN2zXrtC7AL4zFJtC8BkyF7xnYpSMaUnkUnEXhtnyDkPPft"
+  }
+}

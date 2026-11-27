@@ -1,0 +1,13 @@
+<nav class="docs-nav" aria-label="Documentation">
+  <a href="/docs" class="{{ 'active' if active == 'tour' }}">Guided tour</a>
+  {% for g in groups %}
+  <b>{{ g }}</b>
+  {% for pg in pages if pg.group == g %}
+  <a href="/docs/{{ pg.slug }}" class="{{ 'active' if active == pg.slug }}">{{ pg.title }}</a>
+  {% endfor %}
+  {% endfor %}
+  <b>Try it live</b>
+  <a href="/wallet">Student wallet</a>
+  <a href="/verify">Verifier desks</a>
+  <a href="{{ config.PUBLIC_ADMIN_URL }}" target="_blank" rel="noopener">Issuer portal ↗</a>
+</nav>

@@ -1,0 +1,26 @@
+{% extends "site_base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block main_class %}docs-main{% endblock %}
+{% block content %}
+<div class="docs-layout">
+  {% include "_docs_nav.html" %}
+  <article class="md" id="doc">
+    <p class="doc-crumb"><a href="/docs">How it works</a> · {{ page.group }}</p>
+    {{ body | safe }}
+    <p class="doc-source">Source: <code>{{ page.path }}</code> in the KU-VC repository. This page renders that file directly.</p>
+  </article>
+  {% if toc %}
+  <aside class="docs-toc" aria-label="On this page">
+    <b>On this page</b>
+    {% for t in toc %}<a href="#{{ t.id }}">{{ t.name }}</a>{% endfor %}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/ku/vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "strict",
+                       fontFamily: "Segoe UI, system-ui, sans-serif", flowchart: { htmlLabels: true } });
+</script>
+{% endblock %}

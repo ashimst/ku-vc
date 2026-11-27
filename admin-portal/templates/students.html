@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="row">
+  <div><h1>Students</h1><p class="sub">Source of truth for Inji Certify (PostgresDataProviderPlugin reads these rows at issuance time).</p></div>
+  <span class="spacer"></span>
+  <a class="btn" href="/students/new">+ New synthetic student</a>
+</div>
+<form class="card row" hx-get="/students" hx-target="#students-table" hx-trigger="input changed delay:250ms from:input, change from:select" hx-push-url="true">
+  <div style="flex:2;min-width:220px"><label for="q">Search ID, name or programme</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="e.g. KU-2025-SOE-0016 or Anjali" autocomplete="off"></div>
+  <div style="flex:1;min-width:180px"><label for="school">School</label>
+    <select id="school" name="school"><option value="">All schools</option>
+      {% for sch in schools %}<option {{ 'selected' if sch == school }}>{{ sch }}</option>{% endfor %}</select></div>
+  <div style="flex:1;min-width:150px"><label for="status">Status</label>
+    <select id="status" name="status">
+      {% for v, t in [('', 'Any'), ('active', 'Active & valid'), ('expired', 'Expired'), ('inactive', 'Deactivated')] %}
+      <option value="{{ v }}" {{ 'selected' if v == status }}>{{ t }}</option>{% endfor %}</select></div>
+</form>
+<div class="card mt" id="students-table">{% include "_students_table.html" %}</div>
+{% endblock %}

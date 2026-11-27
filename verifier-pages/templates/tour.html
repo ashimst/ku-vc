@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block main_class %}docs-main{% endblock %}
+{% block content %}
+<div class="docs-layout no-toc">
+  {% include "_docs_nav.html" %}
+  <article class="md tour">
+    <p class="doc-crumb">How it works · Guided tour</p>
+    <h1>How KU-VC works</h1>
+    <p class="lead">KU-VC turns the laminated student card into a digitally signed credential on MOSIP Inji. The student keeps
+      it in a wallet. The library, the clinic and an employer can each check it without calling the university, and each
+      one sees only what it needs. Every section below has a button that opens the live part of the demo.</p>
+
+    <h2 id="problem">1. The problem</h2>
+    <div class="grid g2">
+      <div class="card before"><h3>Today</h3>
+        <ul><li>The library can't tell a real card from an edited one.</li>
+          <li>Dhulikhel Hospital asks again for blood group and allergies.</li>
+          <li>An employer phones the registrar to confirm enrolment.</li>
+          <li>Every check hands over the whole card, date of birth included.</li></ul></div>
+      <div class="card after"><h3>With KU-VC</h3>
+        <ul><li>KU signs each credential; changing any field breaks the signature.</li>
+          <li>The student shows a QR code from their wallet.</li>
+          <li>A desk checks it in about 0.5 s with KU's public key. No KU database access.</li>
+          <li>Each desk sees only its fields, and KU can revoke a credential at any time.</li></ul></div>
+    </div>
+
+    <h2 id="triangle">2. One issuer, one public key, any number of verifiers</h2>
+<pre class="mermaid">
+flowchart LR
+    REG["KU Registrar / Clinic<br/>Inji Certify signs"] -- "issue (OpenID4VCI)" --> W["Student wallet<br/>holds credential + device key"]
+    W -- "show QR" --> LIB["Library<br/>photo, name, school"]
+    W -- "show QR" --> CLI["Campus Clinic<br/>full health card"]
+    W -- "show QR" --> EMP["Employer<br/>name, school, fit"]
+    REG -. "revoke (status list)" .-> W
+    GH["GitHub Pages<br/>KU public key (did:web)"]
+    LIB -.-> GH
+    CLI -.-> GH
+    EMP -.-> GH
+</pre>
+    <p class="caption">Solid lines carry the credential. Dotted lines are checks a verifier makes on its own, against public files.</p>
+
+    <h2 id="issue">3. Issuing a credential into a wallet</h2>
+    <p>The student wallet follows OpenID4VCI, the same protocol MOSIP's own wallets use. The wallet's key is created on the
+      student's device and never leaves it; KU's signature binds the credential to that key.</p>
+<pre class="mermaid">
+sequenceDiagram
+    autonumber
+    participant W as Student wallet (browser)
+    participant A as KU sign-in (ku-auth)
+    participant C as Inji Certify
+    participant DB as PostgreSQL
+    W->>C: What can you issue? (issuer metadata)
+    W->>A: Sign in as student, ask for the Student ID scope
+    A-->>W: authorization code
+    W->>A: exchange code (via wallet relay)
+    A-->>W: access token, sub = student ID
+    W->>C: request a nonce
+    C-->>W: c_nonce
+    W->>W: sign proof with the device key (ES256)
+    W->>C: token + proof
+    C->>DB: SELECT student record (scope query)
+    C-->>W: credential signed by KU (Ed25519)
+    W->>W: store on this device
+</pre>
+    <div class="try"><a class="btn" href="/wallet">Try it: add a credential in the student wallet</a>
+      <a href="/docs/wallets">Read the wallet guide</a></div>
+
+    <h2 id="who-sees-what">4. Who sees what</h2>
+    <p>Each desk is configured with the fields it may display. No desk is shown date of birth.</p>
+    <div class="table-wrap card flush">
+      <table class="matrix">
+        <thead><tr><th>Field</th><th>Library</th><th>Clinic</th><th>Employer</th><th>Sports meet</th></tr></thead>
+        <tbody>
+          <tr><td><code>photo</code></td><td class="y">✓</td><td></td><td></td><td></td></tr>
+          <tr><td><code>full_name</code></td><td class="y">✓</td><td></td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td><code>student_id</code></td><td></td><td class="y">✓</td><td></td><td></td></tr>
+          <tr><td><code>school</code></td><td class="y">✓</td><td></td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td><code>date_of_birth</code></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td><code>blood_group, allergies, vaccinations</code></td><td></td><td class="y">✓</td><td></td><td></td></tr>
+          <tr><td><code>fitness_for_sports</code></td><td></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td><code>valid_until</code></td><td></td><td></td><td class="y">✓</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">In this proof of concept the desk hides the other fields after verifying the whole credential. True
+      selective disclosure, where the wallet never sends hidden fields, is planned for Phase 3 with SD-JWT.</p>
+    <div class="try"><a class="btn" href="/verify">Try it: open the verifier desks</a></div>
+
+    <h2 id="verify">5. What a desk checks</h2>
+<pre class="mermaid">
+sequenceDiagram
+    participant D as Verifier desk
+    participant V as Inji Verify
+    participant G as GitHub Pages
+    D->>D: decode QR (PixelPass)
+    D->>V: verify credential
+    V->>G: KU public key (did:web)
+    V->>G: revocation status list
+    V-->>D: valid / expired / revoked / invalid
+    D->>D: credential type allowed here? desk rules pass?
+    D->>D: show only this desk's fields, log outcome anonymously
+</pre>
+    <div class="shots">
+      <figure><img src="/docs/files/screenshots/verify-library-accepted.png" alt="Library desk accepting a student ID" loading="lazy"><figcaption><span class="pill ok">Accepted</span> Library sees photo, name, school</figcaption></figure>
+      <figure><img src="/docs/files/screenshots/verify-tampered.png" alt="Tampered credential rejected" loading="lazy"><figcaption><span class="pill bad">Invalid</span> One edited character breaks the signature</figcaption></figure>
+      <figure><img src="/docs/files/screenshots/verify-revoked.png" alt="Revoked credential" loading="lazy"><figcaption><span class="pill revoked">Revoked</span> After the registrar revokes it</figcaption></figure>
+      <figure><img src="/docs/files/screenshots/verify-sports-policy-failed.png" alt="Sports meet rule failed" loading="lazy"><figcaption><span class="pill warn">Rule failed</span> Genuine, but the student is marked unfit</figcaption></figure>
+    </div>
+
+    <h2 id="revoke">6. Revocation</h2>
+    <p>The registrar presses <b>Revoke</b> in the Issuer portal. Inji Certify flips one bit in a signed status list of
+      thousands of entries, so a desk checking the list doesn't reveal which student it is looking at. A batch job
+      republishes the list every minute; measured delay until every desk says <em>Revoked</em>: 17–60 s.</p>
+    <div class="try"><a class="btn" href="{{ config.PUBLIC_ADMIN_URL }}/credentials" target="_blank" rel="noopener">Try it: issued credentials in the Issuer portal ↗</a></div>
+
+    <h2 id="extend">7. Extending it in Python</h2>
+    <p>Each desk is a <code>VerifierPolicy</code> in <code>verifier-pages/policies/</code>: which credentials it accepts,
+      which fields it shows, and any extra rules. Copy one file in and restart one container, and a new desk appears.</p>
+<pre><code>POLICY = VerifierPolicy(
+    id="hospital-internship",
+    title_en="Dhulikhel Hospital — Clinical Internship",
+    accepts=("KUStudentIDCredential",),
+    disclose={"KUStudentIDCredential": ("photo", "full_name", "school", "programme")},
+    rules=(must_be_medical_student,),      # any Python function
+)</code></pre>
+    <div class="try"><a class="btn ghost" href="/docs/extending">Read the extension guide</a></div>
+
+    <h2 id="numbers">8. Measured on one laptop</h2>
+    <div class="grid g4">
+      <div class="card kpi"><div class="label">Median verification</div><div class="value">0.53 s</div><div class="hint">p95 0.55 s</div></div>
+      <div class="card kpi"><div class="label">Median issuance</div><div class="value">0.10 s</div><div class="hint">admin path</div></div>
+      <div class="card kpi"><div class="label">End-to-end tests</div><div class="value">passing</div><div class="hint"><code>pytest -q</code></div></div>
+      <div class="card kpi"><div class="label">Running cost</div><div class="value">NPR 0</div><div class="hint">~2 GiB RAM, open source</div></div>
+    </div>
+
+    <h2 id="roadmap">9. Roadmap</h2>
+    <div class="grid g3">
+      <div class="card"><span class="pill ok">Done</span><h3>Phase 1 · POC</h3><p>Inji stack, did:web, three credential types, issue, verify, tamper and expiry.</p></div>
+      <div class="card"><span class="pill ok">Done</span><h3>Phase 2 · MVP</h3><p>PostgreSQL source, Issuer portal, revocation, four bilingual desks, student wallets, E2E tests, docs.</p></div>
+      <div class="card"><span class="pill warn">Proposed</span><h3>Phase 3 · Pilot</h3><p>Inji Wallet on phones, eSignet login, SD-JWT selective disclosure, offline checks, hardware-protected keys.</p></div>
+    </div>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/ku/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "strict", fontFamily: "Segoe UI, system-ui, sans-serif" });</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+.venv
+**/__pycache__
+.pytest_cache
+data-generator/output
+did-web/output
+tests/sample_vcs
+infra/certs
+infra/.env
+docs
+*.pem

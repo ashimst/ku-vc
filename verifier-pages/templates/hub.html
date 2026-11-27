@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Live demo{% endblock %}
+{% block content %}
+<section class="hub-hero">
+  <div>
+    <p class="eyebrow">Kathmandu University · KU DPI AI Lab · AI4DPI Track 5 proof of concept</p>
+    <h1>A student credential's whole life, live<br><span class="ne">विद्यार्थी प्रमाणपत्रको पूरा जीवनचक्र, प्रत्यक्ष</span></h1>
+    <p class="sub">KU issues a signed credential, the student keeps it in a wallet, and any desk can check it in
+      about half a second without calling the university. Each desk sees only what it needs.
+      Everything here runs on MOSIP Inji with real signatures. All people and records are synthetic.</p>
+    <div class="row">
+      <a class="btn" href="/wallet">Open the student wallet</a>
+      <a class="btn ghost" href="/docs">How it works</a>
+    </div>
+  </div>
+  <ol class="hub-path" aria-label="Suggested demo path">
+    <li><div><b>Add a credential to the wallet.</b> Sign in at KU as <code>KU-2025-SOE-0016</code> and watch each issuance step.</div></li>
+    <li><div><b>Show it at the Library.</b> It is accepted, and the desk sees only photo, name and school.</div></li>
+    <li><div><b>Show the health card at the Clinic.</b> The same student, but a different set of fields.</div></li>
+    <li><div><b>Revoke it in the Issuer portal.</b> Within a minute every desk answers <em>Revoked</em>, and the wallet's <em>Check status</em> agrees.</div></li>
+  </ol>
+</section>
+
+<h2 class="section-title">Three roles <span class="ne">· तीन भूमिका</span></h2>
+<div class="grid g3 roles">
+  <article class="card role">
+    <span class="role-tag issuer">Issuer · जारीकर्ता</span>
+    <h3>Kathmandu University registrar and clinic</h3>
+    <p>Keeps the student records in PostgreSQL and issues signed credentials through MOSIP Inji Certify. Can revoke any credential.</p>
+    <div class="role-links">
+      <a class="btn" href="{{ config.PUBLIC_ADMIN_URL }}" target="_blank" rel="noopener">Issuer portal ↗</a>
+      <a href="{{ config.PUBLIC_ADMIN_URL }}/credentials" target="_blank" rel="noopener">Issued credentials ↗</a>
+    </div>
+    <p class="fine">Runs only on this laptop (127.0.0.1); it is never published to the internet.</p>
+  </article>
+  <article class="card role">
+    <span class="role-tag holder">Student · विद्यार्थी</span>
+    <h3>Holds credentials in a wallet</h3>
+    <p>The wallet creates its own key on the device, receives the credential over OpenID4VCI, and shows it as a QR code.</p>
+    <div class="role-links">
+      <a class="btn" href="/wallet">KU student wallet</a>
+      <a href="{{ config.PUBLIC_INJI_WEB_URL }}" target="_blank" rel="noopener">MOSIP Inji Web wallet ↗</a>
+    </div>
+    <p class="fine">Two wallets, same issuer. <a href="/docs/wallets">Compare them</a>.</p>
+  </article>
+  <article class="card role">
+    <span class="role-tag verifier">Verifier · प्रमाणीकरणकर्ता</span>
+    <h3>Library, clinic, employer, sports meet</h3>
+    <p>Each desk checks the signature, dates and revocation with MOSIP Inji Verify, then applies its own rules.</p>
+    <div class="role-links">
+      <a class="btn" href="/verify">Verifier desks</a>
+      <a href="{{ config.PUBLIC_VERIFY_UI_URL }}" target="_blank" rel="noopener">MOSIP Inji Verify ↗</a>
+    </div>
+    <p class="fine">A new desk is one Python file. <a href="/docs/extending">See how</a>.</p>
+  </article>
+</div>
+
+<h2 class="section-title">Verifier desks <span class="ne">· प्रमाणीकरण काउन्टर</span></h2>
+<div class="grid g4">
+  {% for p in policies %}
+  <a class="card tile compact" href="/verify/{{ p.id }}" style="--accent: {{ p.accent }}">
+    <b>{{ p.title_en }}</b><br><span class="ne">{{ p.title_ne }}</span>
+    {% if p.is_extension_example %}<br><span class="pill warn">Python extension</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Documentation <span class="ne">· कागजात</span></h2>
+<div class="grid g3">
+  <a class="card doc-link" href="/docs"><b>Guided tour</b><span>The idea, the flows and the numbers on one page</span></a>
+  <a class="card doc-link" href="/docs/wallets"><b>Student wallets</b><span>Issuance step by step, browser wallet and Inji Web</span></a>
+  <a class="card doc-link" href="/docs/architecture"><b>Architecture</b><span>Components, network boundaries, sequence diagrams</span></a>
+  <a class="card doc-link" href="/docs/extending"><b>Extending in Python</b><span>Add a desk, a rule, a script or a credential type</span></a>
+  <a class="card doc-link" href="/docs/security"><b>Security &amp; privacy</b><span>Threat model and data minimisation</span></a>
+  <a class="card doc-link" href="/docs/demo-script"><b>Presentation script</b><span>The 12-minute run of show</span></a>
+</div>
+{% endblock %}

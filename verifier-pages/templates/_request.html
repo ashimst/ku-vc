@@ -1,0 +1,23 @@
+{# Presentation request panel (OpenID4VP). Expects p (policy), r (request), qr_svg. #}
+<div class="vp-request" data-poll="/verify/{{ p.id }}/request/{{ r.transaction_id }}" data-expires="{{ r.expires_at or '' }}">
+  <div class="qr-box vp-qr">{{ qr_svg | safe }}</div>
+  <div class="vp-side">
+    <p><b>Scan with the student's wallet</b> <span class="ne">· विद्यार्थीको वालेटले स्क्यान गर्नुहोस्</span></p>
+    <a class="btn" href="{{ r.wallet_url }}" target="_blank" rel="noopener">Open in KU student wallet ↗</a>
+    <p class="fine">Same laptop? The button opens the request in the wallet (port 8503), as a phone would after scanning.</p>
+    <h3 class="mt">This desk asks for <span class="ne">· माग गरिएको</span></h3>
+    <ul class="checks">
+      {% for g in p.request_groups %}
+      <li class="y">{% for t in g %}<b>{{ CREDENTIAL_TYPES[t].label_en }}</b>{{ " + " if not loop.last }}{% endfor %}
+        {% if not loop.last %}<i>or</i>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="fine">Fields it will display:
+      {% for t, cs in p.requested_claims.items() %}{{ CREDENTIAL_TYPES[t].label_en }}: {{ cs | map('replace', '_', ' ') | join(', ') }}{{ '; ' if not loop.last }}{% endfor %}</p>
+    <p class="vp-wait"><span class="spinner"></span> Waiting for the student to approve… <span class="ne">विद्यार्थीको स्वीकृति पर्खँदै…</span>
+      <span class="vp-timer"></span></p>
+    <details class="fine"><summary>Technical details</summary>
+      <code>{{ r.openid4vp_uri }}</code><br>Transaction <code>{{ r.transaction_id }}</code> · request signed by Inji Verify
+      as <code>{{ config.VERIFIER_CLIENT_ID }}</code></details>
+  </div>
+</div>

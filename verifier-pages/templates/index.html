@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Verifiers{% endblock %}
+{% block content %}
+<h1>Choose a verifier desk <span class="ne">· प्रमाणीकरणकर्ता छान्नुहोस्</span></h1>
+<p class="sub">Each desk sees only what it needs. The same student credential, verified anywhere, with no call to KU and no access to KU's database.
+  <br><span class="ne">प्रत्येक काउन्टरले आवश्यक विवरण मात्र देख्छ। विश्वविद्यालयको डाटाबेसमा सम्पर्क नगरी जहाँ पनि प्रमाणित।</span></p>
+<div class="grid g2">
+  {% for p in policies %}
+  <a class="card tile" href="/verify/{{ p.id }}" style="--accent: {{ p.accent }}">
+    {% if p.is_extension_example %}<span class="pill warn ext">Python extension example</span>{% endif %}
+    <h2>{{ p.title_en }}<br><span class="ne">{{ p.title_ne }}</span></h2>
+    <p>{{ p.purpose_en }}<br><span class="ne">{{ p.purpose_ne }}</span></p>
+    <div class="tag">Accepts:
+      {% for t in p.accepts %}<span class="pill muted">{{ CREDENTIAL_TYPES[t].label_en }}</span> {% endfor %}
+    </div>
+    <div class="tag">Sees only:
+      {% set shown = [] %}{% for t, claims in p.disclose.items() %}{% for c in claims %}{% if c not in shown %}{% set _ = shown.append(c) %}{% endif %}{% endfor %}{% endfor %}
+      {{ shown | map('replace', '_', ' ') | join(', ') }}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

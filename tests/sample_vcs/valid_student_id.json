@@ -1,0 +1,34 @@
+{
+  "issuanceDate": "2026-11-27T09:37:04.306Z",
+  "credentialSubject": {
+    "full_name": "Anjali Ghimire",
+    "enrolment_year": "2025",
+    "valid_until": "2029-08-31",
+    "gender": "Female",
+    "school": "School of Engineering",
+    "date_of_birth": "2007-04-22",
+    "student_id": "KU-2025-SOE-0016",
+    "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAADxUlEQVR4nO2cX0hTURjAj9vKvRUaVJIiVj6UtUzNpdsKhQgJFYz+IEEiCT1UBNmLEPWS9CIEwaAY0UNEfwwRC4kkCh8G0X+oNCpkBJWkUjJUnPRwScbutm+e850/o+/3pJve853fvnPu3bnfuTkVLVsYkRqH7gBMhwQBkCAAEgRAggBIEAAJAiBBACQIgAQBkCAAEgRAggBIEAAJAnDpDoANhcLp/6C+3asmkqTkaFkwA6WkQr0spYK4vdhRZkqRoDRqwK6K/K840gUl7R53x3CPlglyBdn7g9IZSYdNiixBCX2Q1AEFrUi5DlJjx35kxJPAIvgZFB+lsnONvEaRM0iLnYS2cPMIU5AuO/YWER2hCdJrx94uliMcQSbYsbeO4ghBkDl27DGIO8Kcg0ywY4EYiaigxY/IHDsWi/EIJpGQIBkXZjIQiRNniJmWPhYoUfELMnZwxSM+0GhNGoBzTTrzD0TBPJVhCg+FwhzJLppBJo8vC8EIFd3VULMeJAOeDMqK6TkekamaJmkAEgRAggCWLCjrJiAL7mlI2735hkDjqdbOQ51Nk78nGGP7djU3+BtjC7Hp6HTPje7xyZ+6AktA2xDb6fHfH7pTvbWGMVaxaYdv++6T3R0nLh57M/LyTFuXrqjs6BGUu9ztznU/fNbv9fgYYwf2tl7vuzofm2eM9T/pnZ2bdThMmRz1DLGqMu/zd+HI97E1+WtdrmXFBSVfIp+st6Iz0XNXzmqJKil6BNWW+9cXlgYq6/JXrvKUljudTuv1/XsO12wL5K3IO9p1UEtgdjQIcjgc61YXdZw/whirKvN6Pb5vPyIlhRtHvr6/9+jW4PDA3Z4H6qNKhYahXrbB8/nfgHo7+rpyc/XA07625g6X08UYa6prWViIqY8qFRoyqLY88OrDC+vn2bmZqT8To2MfiwqKr124+Wtq/HF4MPafCwrevhz/6+lLxxljod5gqDdovTI4PKA+qlSYcjY1liULwrqdohjub0iUQQAkCIAEAfAIyrppSGSJRtFpPltU2kErXjAWwQg5M6i+3Zthw+YsPPJFQpM0AL+grJiqxVfQ8WsUzUF/jaI580t6ROJEK14wLYmwbk/JKiTXi1mF5PK2AfCBW5aMX6Oo1xF60TbaEDPBkYySdlmF5OodSSr4R76S1uVI3nYIKVsyle04VNCWlO9iCnZKJj2yjE+Cdj0D0L55AHryAgA9uwOAnv4CoEdQPPT8oOyG1qQBSBAACQIgQQAkCIAEAZAgABIEQIIASBAACQIgQQAkCIAEAfwFBUNuf5tFYJEAAAAASUVORK5CYII=",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6Ik1uOUltU0dYUHhEdG5RdGdodW01ZXZCRXl1bkJsMlg4VmQzWWhfM0h3cHMiLCJ5IjoiRS1GWVY3YjI4UFp2eHZQSjZYUWRwMGxFaGdreE9ZeTJ5eVBGYnRWVE5RYyJ9#0",
+    "programme": "BE Computer Engineering"
+  },
+  "id": "https://ashimst.github.io/ku-vc/credentials/0526b7ca-b435-4976-aabc-8164d88f3fb6",
+  "type": [
+    "VerifiableCredential",
+    "KUStudentIDCredential"
+  ],
+  "@context": [
+    "https://www.w3.org/2018/credentials/v1",
+    "https://ashimst.github.io/ku-vc/contexts/ku-student-id-context.json",
+    "https://w3id.org/security/suites/ed25519-2020/v1"
+  ],
+  "issuer": "did:web:ashimst.github.io:ku-vc",
+  "expirationDate": "2029-08-31T23:59:59Z",
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2026-11-27T09:37:04Z",
+    "proofPurpose": "assertionMethod",
+    "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
+    "proofValue": "z5bGbB9Mydf9NHvWpB5r2duYcEAmsVMogoT2Vtu2irf5SHdpTS4pD2wGU6ThMvhzuwzabPBF9Xh5vBua3tY1aKFbv"
+  }
+}

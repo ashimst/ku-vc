@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ st.student_id }}{% endblock %}
+{% block content %}
+<p><a href="/students">← Students</a></p>
+<div class="row" style="align-items:flex-start">
+  {% if st.photo %}<img src="{{ st.photo }}" alt="" style="width:84px;height:84px;border-radius:14px;border:1px solid var(--line)">{% endif %}
+  <div>
+    <h1>{{ st.full_name }}</h1>
+    <p class="sub" style="margin:0"><code>{{ st.student_id }}</code> · {{ st.school }} · {{ st.programme }}</p>
+    <p style="margin:6px 0 0">
+      {% if not st.is_active %}<span class="pill muted">Deactivated — new credentials blocked</span>
+      {% elif st.is_expired %}<span class="pill warn">Expired {{ st.valid_until }} — credentials will verify as EXPIRED</span>
+      {% else %}<span class="pill ok">Active until {{ st.valid_until }}</span>{% endif %}
+    </p>
+  </div>
+  <span class="spacer"></span>
+  <a class="btn ghost" href="/students/{{ st.student_id }}/edit">Edit</a>
+  <form method="post" action="/students/{{ st.student_id }}/toggle-active">
+    <button class="btn ghost" type="submit">{{ 'Deactivate' if st.is_active else 'Re-activate' }}</button></form>
+</div>
+
+<section class="card mt">
+  <h2>Issue a credential</h2>
+  <p class="sub" style="margin-bottom:12px">Runs the full OpenID4VCI flow: ku-auth token → Inji Certify → SQL query on this record → Ed25519 signature + revocation slot.</p>
+  <div class="grid g3">
+    {% for t in CREDENTIAL_TYPES.values() %}
+    <form method="post" action="/students/{{ st.student_id }}/issue/{{ t.short }}" class="card" style="border-top:5px solid {{ t.color }}">
+      <h3>{{ t.label_en }} <span class="ne">· {{ t.label_ne }}</span></h3>
+      <p style="font-size:13px;color:var(--muted);min-height:40px">{{ t.claims | map('replace', '_', ' ') | join(', ') }}</p>
+      <button class="btn" type="submit" {{ 'disabled' if not st.is_active or (t.short != 'id' and not st.health) }}
+              onclick="this.innerHTML='<span class=spinner></span> Issuing…'">Issue {{ t.label_en }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="grid g2 mt">
+  <section class="card">
+    <h2>Enrolment record</h2>
+    <table>
+      {% for k in ['date_of_birth', 'gender', 'school', 'programme', 'enrolment_year', 'valid_until'] %}
+      <tr><th style="width:40%">{{ label(k) }}</th><td>{{ st[k] }}</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Health card</h2>
+    {% if st.health %}<table>
+      {% for k in ['blood_group', 'allergies', 'vaccinations', 'fitness_for_sports', 'last_checkup_date', 'issuing_clinic'] %}
+      <tr><th style="width:40%">{{ label(k) }}</th><td>{{ st.health[k] or '—' }}</td></tr>{% endfor %}
+    </table>{% else %}<p class="sub">No health card on file.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card mt">
+  <h2>Issued credentials</h2>
+  <table>
+    <tr><th>Ledger #</th><th>Type</th><th>Issued (UTC)</th><th>Delivered to</th><th>Status</th><th></th></tr>
+    {% for c in issued %}
+    <tr><td>{{ c.lid }}</td><td>{{ CREDENTIAL_TYPES[c.type].label_en if c.type in CREDENTIAL_TYPES else c.type }}</td>
+      <td>{{ c.issued.strftime('%d %b %Y %H:%M') }}</td>
+      <td>{% if c.portal_id %}Portal demo wallet{% else %}Student's own wallet{% endif %}</td>
+      <td>{% if c.revoked %}<span class="pill revoked">Revoked</span>{% else %}<span class="pill ok">Valid</span>{% endif %}</td>
+      <td>{% if c.portal_id %}<a href="/credentials/{{ c.portal_id }}">Wallet card →</a>{% else %}<a href="/issued/{{ c.lid }}">Open →</a>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" style="color:var(--muted)">Nothing issued yet.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

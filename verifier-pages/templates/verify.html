@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title_en }}{% endblock %}
+{% block content %}
+<p><a href="/">← All verifier desks · सबै</a> · <a href="{{ config.PUBLIC_HOME_URL }}/docs/architecture#6-verification-flow">How verification works</a></p>
+<h1 style="border-left:6px solid {{ p.accent }}; padding-left:12px">{{ p.title_en }} <span class="ne">· {{ p.title_ne }}</span></h1>
+<p class="sub">{{ p.purpose_en }}<br><span class="ne">{{ p.purpose_ne }}</span></p>
+
+<div class="grid g2" style="align-items:start">
+  <section class="card">
+    <h2>Present a credential <span class="ne">· प्रमाणपत्र देखाउनुहोस्</span></h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="wallet">Wallet request · वालेट अनुरोध</button>
+      <button type="button" data-tab="camera">Scan QR · क्यामेरा</button>
+      <button type="button" data-tab="image">QR image · QR तस्बिर</button>
+      <button type="button" data-tab="paste">Paste / JSON file</button>
+    </div>
+
+    <div data-panel="wallet">
+      <p class="sub" style="margin:0 0 12px">Recommended. The desk sends a one-time request; the student approves it in their
+        wallet, which signs the answer with its own key. A screenshot of someone else's credential can't pass, and the
+        desk can ask for several credentials at once.<br>
+        <span class="ne">सिफारिस गरिएको। विद्यार्थीले आफ्नो वालेटबाट स्वीकृत गर्छन्; अरूको प्रमाणपत्रको स्क्रिनसट काम गर्दैन।</span></p>
+      <div id="vp-slot"><button class="btn" id="vp-start" type="button">Request from wallet · वालेटबाट माग्नुहोस्</button></div>
+    </div>
+    <div data-panel="camera" class="hidden">
+      <div id="reader"></div>
+      <div class="row mt">
+        <button class="btn" id="cam-start" type="button">Start camera · क्यामेरा खोल्नुहोस्</button>
+        <button class="btn ghost hidden" id="cam-stop" type="button">Stop</button>
+      </div>
+    </div>
+    <div data-panel="image" class="hidden">
+      <label for="qr-file">Upload a QR code image (PNG/JPG) · QR तस्बिर अपलोड गर्नुहोस्</label>
+      <input type="file" id="qr-file" accept="image/*">
+      <div id="qr-file-reader" class="hidden"></div>
+    </div>
+    <div data-panel="paste" class="hidden">
+      <label for="vc-text">Paste PixelPass QR text or credential JSON</label>
+      <textarea id="vc-text" placeholder='{"@context": [...], "type": [...], ...}'></textarea>
+      <div class="row mt">
+        <button class="btn" id="paste-go" type="button">Verify · प्रमाणित गर्नुहोस्</button>
+        <label class="btn ghost" style="margin:0">Load .json file<input type="file" id="json-file" accept=".json,application/json" hidden></label>
+      </div>
+    </div>
+
+    <h3 class="mt">This desk checks <span class="ne">· यहाँ जाँच हुने कुरा</span></h3>
+    <ul class="checks">
+      {% for en, ne in p.rule_descriptions %}<li class="y">{{ en }} <span class="ne">· {{ ne }}</span></li>{% endfor %}
+      <li class="y">Scanned QR accepted: {% for t in p.accepts %}{{ CREDENTIAL_TYPES[t].label_en }}{{ ", " if not loop.last }}{% endfor %}</li>
+      <li class="y">Wallet request asks for: {% for g in p.request_groups %}{% for t in g %}{{ CREDENTIAL_TYPES[t].label_en }}{{ " + " if not loop.last }}{% endfor %}{{ " or " if not loop.last }}{% endfor %},
+        signed by the holder's wallet</li>
+    </ul>
+  </section>
+
+  <section>
+    <div id="result-slot">
+      {% if decision %}{% include "_result.html" %}{% else %}
+      <div class="card" style="text-align:center;color:var(--muted);padding:48px 18px">
+        Waiting for a credential…<br><span class="ne">प्रमाणपत्र प्रतीक्षामा…</span>
+      </div>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/ku/vendor/html5-qrcode.min.js"></script>
+<script>window.KU_VERIFY_ENDPOINT = "/verify/{{ p.id }}/result";</script>
+<script src="/static/scanner.js"></script>
+<script>window.KU_REQUEST_ENDPOINT = "/verify/{{ p.id }}/request";</script>
+<script src="/static/request.js?v={{ asset_v }}"></script>
+{% endblock %}

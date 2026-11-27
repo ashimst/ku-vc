@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New student' if is_new else 'Edit ' ~ st.student_id }}{% endblock %}
+{% block content %}
+<p><a href="{{ '/students' if is_new else '/students/' ~ st.student_id }}">← Back</a></p>
+<h1>{{ 'New synthetic student' if is_new else 'Edit ' ~ st.full_name }}</h1>
+<p class="sub">{% if is_new %}A KU-style ID (KU-YEAR-SCHOOL-NNNN) and a geometric avatar are generated automatically. Never enter real personal data.
+  {% else %}<code>{{ st.student_id }}</code> — changes apply to credentials issued from now on.{% endif %}</p>
+<form method="post" class="card">
+  <fieldset><legend>Enrolment (Student ID credential)</legend>
+    <div class="form-grid">
+      <div><label>Full name</label><input name="full_name" value="{{ st.full_name }}" required></div>
+      <div><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ st.date_of_birth }}" required></div>
+      <div><label>Gender</label><select name="gender">{% for g in ['Female', 'Male', 'Other'] %}<option {{ 'selected' if g == st.gender }}>{{ g }}</option>{% endfor %}</select></div>
+      <div><label>School</label><select name="school">{% for sch in schools %}<option {{ 'selected' if sch == st.school }}>{{ sch }}</option>{% endfor %}</select></div>
+      <div><label>Programme</label><input name="programme" value="{{ st.programme }}" required placeholder="e.g. BE Computer Engineering"></div>
+      <div><label>Enrolment year</label><input type="number" name="enrolment_year" value="{{ st.enrolment_year }}" min="1991" max="2100" required></div>
+      <div><label>Valid until</label><input type="date" name="valid_until" value="{{ st.valid_until }}" required></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Health card (Health & Fitness credentials)</legend>
+    <div class="form-grid">
+      <div><label>Blood group</label><select name="blood_group">{% for b in ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}<option {{ 'selected' if b == h.blood_group }}>{{ b }}</option>{% endfor %}</select></div>
+      <div><label>Fitness for sports</label><select name="fitness_for_sports">{% for f in ['fit', 'unfit'] %}<option {{ 'selected' if f == h.fitness_for_sports }}>{{ f }}</option>{% endfor %}</select></div>
+      <div><label>Last check-up</label><input type="date" name="last_checkup_date" value="{{ h.last_checkup_date or '' }}"></div>
+      <div><label>Issuing clinic</label><input name="issuing_clinic" value="{{ h.issuing_clinic or '' }}"></div>
+      <div><label>Allergies</label><input name="allergies" value="{{ h.allergies or '' }}" placeholder="optional"></div>
+      <div><label>Vaccinations</label><input name="vaccinations" value="{{ h.vaccinations or '' }}" placeholder="optional"></div>
+    </div>
+  </fieldset>
+  <button class="btn" type="submit">{{ 'Create student' if is_new else 'Save changes' }}</button>
+</form>
+{% endblock %}
