@@ -39,7 +39,11 @@ Open these browser tabs in order:
 | 5 | VS Code with `verifier-pages/policies/` open | Live extension |
 | 6 | http://localhost:3000 | MOSIP Inji Verify UI (backup proof of interoperability) |
 
-**Checklist:** internet on (verification resolves `did:web` on GitHub Pages) · laptop charger · browser zoom 110 % ·
+**Sign-ins you will need:** the Issuer portal (tabs 2 and 4) asks for `admin` / `ku-admin-2026` (`KU_ADMIN_PASSWORD`
+in `infra/.env`), so sign in before the talk. The KU student sign-in asks for a PIN: `2007` for Anjali
+(`KU-2025-SOE-0016`), `2002` for `KU-2020-SOS-0001` and `KU-2023-SOA-0006`.
+
+**Checklist:** internet only for tab 1 (verification uses a local pinned copy of KU's `did.json` and contexts) · laptop charger · browser zoom 110 % ·
 `demo-kit/` folder open in Explorer (`\\wsl.localhost\Ubuntu\home\acer\ku-vc\demo-kit`) as a camera fallback.
 
 ---
@@ -68,8 +72,8 @@ Show **tab 1** (`did.json`):
 
 > "This is Anjali's wallet. It runs in the browser and has just created its own key; KU never sees it."
 
-Press **+ Add credential → Student ID Card**. The KU sign-in page opens; keep `KU-2025-SOE-0016` and press
-**Sign in and issue**. Back in the wallet, the right-hand panel lights up step by step.
+Press **+ Add credential → Student ID Card**. The KU sign-in page opens; keep `KU-2025-SOE-0016`, enter the PIN
+`2007` and press **Sign in and issue**. Back in the wallet, the right-hand panel lights up step by step.
 
 > "Watch the panel. The wallet discovered what KU offers, Anjali signed in at KU, the wallet got a token and a
 > nonce, signed a proof with its own key, and MOSIP Inji Certify read her record from Postgres and signed the
@@ -227,7 +231,9 @@ Close with:
 | Symptom | Fix (say "let me use the backup" and keep talking) |
 |---|---|
 | Verifier shows **Verifier unavailable** | `docker restart ku-verify-service`, wait 30 s. Meanwhile show `demo-kit/` and the dashboard |
-| Every result is **Invalid** | Internet is down: KU's `did:web` is resolved from GitHub Pages ([KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) #1). Switch to a phone hotspot, then `docker restart ku-verify-service` |
+| Every result is **Invalid** | The pinned `did.json` no longer matches Certify's key (e.g. after a fresh database volume): `cd ~/ku-vc && .venv/bin/python did-web/publish_did.py && bash infra/context-cache/build.sh`, then `docker restart ku-verify-service` |
+| Issuer portal shows a sign-in page | Sign in with `admin` / `ku-admin-2026`; the session lasts 8 hours and ends when the portal restarts |
+| KU sign-in says "Invalid Student PIN" | The PIN is the student's synthetic birth year: `2007` for `KU-2025-SOE-0016` |
 | Issue button gives an error | `cd ~/ku-vc/infra && ./start.sh` (≈2 min), or show the pre-issued cards at http://localhost:8501/credentials |
 | Camera doesn't start | Use the **Wallet request** tab (no camera needed), the **QR image** tab with `demo-kit/*_qr.png`, or **Paste / JSON file** |
 | Wallet says "Missing credential" | The wallet holds no matching credential bound to its key: **+ Add credential**, then **New wallet request** at the desk |

@@ -80,3 +80,15 @@ def test_offline_verification_via_context_cache(id_vc):
     )
     assert r.status_code == 200
     assert r.json()["verificationStatus"] == "SUCCESS"
+
+
+def test_wallet_verifies_vp_request_eddsa_signature():
+    from kuvc import presentation as vp
+
+    req = vp.create_request([["KUStudentIDCredential"]])
+    uri = f"http://localhost:8080/v1/verify/v2/vp-request/{req['requestId']}"
+    r = requests.get(f"{WALLET}/api/vp-request", params={"request_uri": uri}, timeout=15)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["signature_checked"] is True
+    assert data["header"]["alg"] == "EdDSA"

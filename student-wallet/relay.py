@@ -183,9 +183,50 @@ def _b64json(segment: str) -> dict:
     return json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
 
 
+def _b58decode(s: str) -> bytes:
+    alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    num = 0
+    for ch in s:
+        num = num * 58 + alphabet.index(ch)
+    out = num.to_bytes((num.bit_length() + 7) // 8, "big") if num else b""
+    pad = len(s) - len(s.lstrip("1"))
+    return b"\x00" * pad + out
+
+
+def _verify_vp_request_jwt(raw_jwt: str, header: dict) -> bool:
+    """Verify EdDSA signature of Inji Verify's VP request JWT against /did.json."""
+    import base64
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+    parts = raw_jwt.strip().split(".")
+    if len(parts) != 3 or header.get("alg") != "EdDSA":
+        return False
+    did_resp = requests.get(f"{config.VERIFY_URL}/did.json", timeout=config.HTTP_TIMEOUT)
+    if did_resp.status_code != 200:
+        return False
+    did_doc = did_resp.json()
+    kid = header.get("kid", "")
+    methods = did_doc.get("verificationMethod", [])
+    vm = next((m for m in methods if m.get("id") == kid), methods[0] if methods else None)
+    if not vm or not str(vm.get("publicKeyMultibase", "")).startswith("z"):
+        return False
+    raw = _b58decode(vm["publicKeyMultibase"][1:])
+    if raw[:2] == b"\xed\x01":
+        raw = raw[2:]
+    if len(raw) != 32:
+        return False
+    sig = base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
+    signing_input = f"{parts[0]}.{parts[1]}".encode("ascii")
+    try:
+        Ed25519PublicKey.from_public_bytes(raw).verify(sig, signing_input)
+        return True
+    except Exception:
+        return False
+
+
 @router.get("/vp-request")
 def vp_request(request_uri: str):
-    """Fetch a desk's signed request object (JWT) and return its contents for the wallet to show."""
+    """Fetch a desk's signed request object (JWT) and cryptographically verify its EdDSA signature."""
     t0 = time.perf_counter()
     try:
         r = requests.get(_internal_verify_url(request_uri), timeout=config.HTTP_TIMEOUT)
@@ -193,10 +234,12 @@ def vp_request(request_uri: str):
         raise HTTPException(502, f"The verifier did not answer: {e}") from e
     if r.status_code != 200:
         raise HTTPException(404, "This request has expired or does not exist. Ask the desk for a new one.")
-    parts = r.text.strip().split(".")
+    raw_jwt = r.text.strip()
+    parts = raw_jwt.split(".")
     header, payload = _b64json(parts[0]), _b64json(parts[1])
+    sig_ok = _verify_vp_request_jwt(raw_jwt, header)
     return {"ms": _ms(t0), "header": header, "request": payload,
-            "signature_checked": False}   # POC: the request's EdDSA signature is not verified by the wallet
+            "signature_checked": sig_ok}
 
 
 class VPSubmit(BaseModel):

@@ -5,11 +5,11 @@
     "school": "School of Engineering",
     "student_id": "KU-2025-SOE-0016",
     "fitness_for_sports": "fit",
-    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IkdiNF9GazBjUjdPTmN1clZiVURnU0o1ZFhSVUswWDNRN0ZlSmdiRWFHZ1UiLCJ5IjoiTG1pY2ZlZzJHVXNnSDFpV3NwZndScVl3aFoyVUxDbTZsSUlQdDdFVHBTdyJ9#0"
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjVFN3IwR1NDZWlMRDBCaHlJNTJTNHlVeUwwQ3ZNd1U1LW1RMWMzWWJUVUkiLCJ5IjoiVTZGb3FXUVBnQXhtS2syU2hPYnI1b3RPZ3dUdElWLUw5LWI4MGhlby0xNCJ9#0"
   },
   "validUntil": "2029-08-31T23:59:59Z",
-  "validFrom": "2026-11-27T13:51:39.083Z",
-  "id": "https://ashimst.github.io/ku-vc/credentials/5624f32b-325a-485b-b764-a302e3ff444c",
+  "validFrom": "2026-11-27T17:17:21.616Z",
+  "id": "https://ashimst.github.io/ku-vc/credentials/3fa5048c-21d7-420d-acae-dc445fbe9db4",
   "type": [
     "VerifiableCredential",
     "KUStudentFitnessCredential"
@@ -22,16 +22,16 @@
   "issuer": "did:web:ashimst.github.io:ku-vc",
   "credentialStatus": {
     "statusPurpose": "revocation",
-    "statusListIndex": "87980",
-    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#87980",
+    "statusListIndex": "68595",
+    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#68595",
     "type": "BitstringStatusListEntry",
     "statusListCredential": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-11-27T13:51:39Z",
+    "created": "2026-11-27T17:17:21Z",
     "proofPurpose": "assertionMethod",
     "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
-    "proofValue": "z2NAZGSQSHPKVb9JnkVf5LWqmHxq3QmPohwzcew4rp2Q7gfjaz2D1BDWe1iioaFVzvyUJ8hZmyjhg91hMQmXTUSLU"
+    "proofValue": "z5tY83b9oSzsySHKKULERhdBR8As7JcBnrvSMMLbA2LoWe43jV3w4YeZLBr8ijrA1aykRnA1HmPa9HkukNQ8UeKo1"
   }
 }

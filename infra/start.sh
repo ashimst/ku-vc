@@ -12,7 +12,14 @@ PROFILE="${1:-all}"
 echo "Starting KU-VC stack (profile: $PROFILE)…"
 # Python image (cached; rebuilds only when requirements.txt or the Dockerfile change)
 docker compose --env-file .env build ku-auth >/dev/null
-[ -s context-cache/truststore/mimoto-cacerts ] || ./context-cache/build.sh   # local W3C context cache
+# Local context cache, CA and truststores: generated per machine (not in git), so build them when any piece is missing.
+need_ctx=0
+for f in truststore/mimoto-cacerts truststore/certify-cacerts truststore/verify-cacerts \
+         certs/ku-local-ca.key certs/www.w3.org.key certs/www.w3.org.pem certs/certify-nginx.key certs/certify-nginx.pem \
+         ashimst.github.io/ku-vc/ku_logo.png; do
+  [ -s "context-cache/$f" ] || need_ctx=1
+done
+[ "$need_ctx" = 0 ] || bash ./context-cache/build.sh
 docker compose --env-file .env --profile "$PROFILE" up -d --force-recreate --remove-orphans
 set -a; . ./.env; set +a
 bash ./migrate.sh                             # existing volumes: bring schema up to date

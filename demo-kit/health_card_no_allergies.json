@@ -7,11 +7,11 @@
     "blood_group": "O-",
     "fitness_for_sports": "fit",
     "last_checkup_date": "2026-01-28",
-    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjRUa1ZCVGVwcEtUMkNnREptTG51aGlwSFNhNTY3M25QRXowRmZkU1B6TEkiLCJ5IjoiZVJhRmNESTRLbUFSRHY2elJ0OHNIYUdCVUxsSnl0cVpqdlRTenZDczNKWSJ9#0"
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6ImFzeVFDeE9vbUVrNldCTlEzejFPbnZWNTZvVlBNRUJyMVV1X3M0eUttT3MiLCJ5Ijoic29xOHN6ajBoQmxtTmRxM2ktbmVOUjFNaWk2djB2cnRpTWNSVkM0ZmhGQSJ9#0"
   },
-  "validUntil": "2028-11-26T13:51:39.716Z",
-  "validFrom": "2026-11-27T13:51:39.716Z",
-  "id": "https://ashimst.github.io/ku-vc/credentials/0cddd9d3-884e-46e3-bb2f-af2dc8b1c92c",
+  "validUntil": "2028-11-26T17:17:22.344Z",
+  "validFrom": "2026-11-27T17:17:22.344Z",
+  "id": "https://ashimst.github.io/ku-vc/credentials/8a0988b3-4710-42cf-b821-a58c4652c766",
   "type": [
     "VerifiableCredential",
     "KUStudentHealthCredential"
@@ -24,16 +24,16 @@
   "issuer": "did:web:ashimst.github.io:ku-vc",
   "credentialStatus": {
     "statusPurpose": "revocation",
-    "statusListIndex": "26629",
-    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#26629",
+    "statusListIndex": "82932",
+    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#82932",
     "type": "BitstringStatusListEntry",
     "statusListCredential": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-11-27T13:51:39Z",
+    "created": "2026-11-27T17:17:22Z",
     "proofPurpose": "assertionMethod",
     "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
-    "proofValue": "z46vDonV4sHwAvn3ccPXr4Pw39n2UAVqMX46TaPZ6VL9JqEMgA2ToLnGvq8qgFBeFks8wKxYnDctZpNN4X5BwYpDu"
+    "proofValue": "zsvbyy12di7BexqSgWJS6erCXRr35Jh52mChmREQoNq4cF6WnBXEPm6Y9FDRaVRhnVuCBwhSpNrEKBbAtpMazLRx"
   }
 }

@@ -155,7 +155,7 @@ ku-vc/
 ├── student-wallet/          student wallet :8503 (browser JS: WebCrypto key, jsonld.js) + relay
 ├── verifier-pages/          verifier desks :8502 + policies/ plugin folder (one file per desk)
 ├── demo-home/               demo home + /docs :8500 (renders this repository's Markdown)
-├── auth-service/            ku-auth: mock OAuth2 server issuing RS256 tokens (sub = student_id)
+├── auth-service/            ku-auth: stand-in OAuth2 server (student ID + PIN, PKCE) issuing RS256 tokens
 ├── data-generator/          synthetic student / health data generator (Faker, seeded)
 ├── did-web/                 did:web document publisher (GitHub Pages)
 ├── credential-templates/    KU JSON-LD contexts + logo (published to GitHub Pages)

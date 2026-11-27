@@ -36,8 +36,8 @@ flowchart LR
         CN["Certify nginx :8091"]
     end
     subgraph LocalOnly["127.0.0.1 only: never tunnelled"]
-        AP["Admin Portal :8501<br/>(no login)"]
-        AU["ku-auth :8088<br/>(mock)"]
+        AP["Admin Portal :8501<br/>(password login)"]
+        AU["ku-auth :8088<br/>(student ID + PIN)"]
         CE["Certify :8090"]
     end
     subgraph Internal["Docker network only: no host port"]
@@ -70,11 +70,11 @@ flowchart LR
 | **Over-collection by verifier** | Employer learns medical history | Fitness credential has no medical claims; pages show only allowed claims | Verifier still receives the full VC → SD-JWT in Phase 3 |
 | **Verifier tracking** | KU learns where students go | No callback to KU; status list is downloaded whole | Status list host sees the verifier's IP → serve via CDN |
 | **Issuer key theft** | Copy `certify-keys` volume | Volume local, never exported except by `backup.sh` | HSM / KMS (Inji supports PKCS#11) |
-| **Unauthorised issuance** | Anyone gets a token for any student ID | **Not controlled**: `ku-auth` is a mock | eSignet / KU SSO with MFA |
-| **Admin Portal abuse** | CRUD / revoke without login | Bound to `127.0.0.1`; never tunnelled | KU SSO + role-based access + audit log |
+| **Unauthorised issuance** | Anyone gets a token for any student ID | **Weak**: the browser sign-in checks the student is active in KU's database and asks for a PIN (the synthetic birth year, guessable, no attempt limit) with PKCE S256 when the client sends it. The token endpoint still gives a token for a student ID alone (the Issuer portal's issuance path); port 8088 is `127.0.0.1` only | eSignet / KU SSO with MFA |
+| **Admin Portal abuse** | CRUD / revoke without login | Password login (`KU_ADMIN_PASSWORD`, signed HttpOnly session cookie; scripts send `X-Admin-Key`); bound to `127.0.0.1`; never tunnelled. The default password is shown on the sign-in page | KU SSO + role-based access + audit log |
 | **Database exposure** | Direct Postgres access | No host port; internal network only; verifier has its own database and login with no access to KU's (tested) | Separate DB *servers* per party, TLS, encryption at rest; KU and MOSIP services still share the superuser |
 | **Supply chain** | Malicious image update | Images pinned to exact tags (`1.0.0-rc.1`, `postgres:15`, …); front-end JS vendored at pinned versions | Pin by digest; scan images |
-| **Context poisoning / DoS** | w3.org outage or rate limit breaks verification | Local pinned W3C contexts (`ku-context-cache`) | Extend to KU contexts + `did.json` for offline |
+| **Context poisoning / DoS** | w3.org outage or rate limit breaks verification | `ku-context-cache` pins the W3C and w3id.org contexts, KU's contexts, `did.json` and logo; its CA and keys are generated per machine, not committed | A pinned `did.json` must be refreshed when KU's key changes (`build.sh`) |
 
 ---
 

@@ -16,6 +16,7 @@ SYNTHETIC DATA ONLY. Apache 2.0 License.
 import argparse
 import copy
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,10 @@ from kuvc import qr  # noqa: E402
 
 ADMIN, VERIFIER = "http://127.0.0.1:8501", "http://127.0.0.1:8502"
 KIT = ROOT / "demo-kit"
+# The Issuer portal requires a login; scripts authenticate with the same password as the
+# sign-in page, sent as X-Admin-Key (KU_ADMIN_PASSWORD, as in infra/.env).
+admin = requests.Session()
+admin.headers["X-Admin-Key"] = os.environ.get("KU_ADMIN_PASSWORD", "ku-admin-2026")
 
 # (student, type, short name used for files)
 ISSUE = [
@@ -53,7 +58,7 @@ def main():
     args = ap.parse_args()
 
     if not args.no_reset:
-        requests.post(f"{ADMIN}/api/demo/reset", timeout=30).raise_for_status()
+        admin.post(f"{ADMIN}/api/demo/reset", timeout=30).raise_for_status()
         # The verifier keeps its log in its own database (ku_verifier), so it is cleared there.
         subprocess.run(["docker", "exec", "ku-postgres", "psql", "-q", "-U", "ku_verifier", "-d", "ku_verifier",
                         "-c", "TRUNCATE verify_logs RESTART IDENTITY"], check=True)
@@ -62,7 +67,7 @@ def main():
     KIT.mkdir(exist_ok=True)
     vcs, ids = {}, {}
     for sid, ctype, name in ISSUE:
-        r = requests.post(f"{ADMIN}/api/issue", json={"student_id": sid, "type": ctype}, timeout=60)
+        r = admin.post(f"{ADMIN}/api/issue", json={"student_id": sid, "type": ctype}, timeout=60)
         r.raise_for_status()
         ids[name], vcs[name] = r.json()["id"], r.json()["credential"]
         (KIT / f"{name}.json").write_text(json.dumps(vcs[name], indent=2, ensure_ascii=False), encoding="utf-8")
@@ -85,7 +90,7 @@ def main():
         print(f"  verify {name:30} at {page:12} -> {present(page, qr.encode(vcs[name]))}")
     print(f"  verify {'TAMPERED_student_id':30} at {'library':12} -> {present('library', forged)}")
 
-    r = requests.post(f"{ADMIN}/api/credentials/{ids['anjali_student_id_TO_REVOKE']}/revoke", timeout=30)
+    r = admin.post(f"{ADMIN}/api/credentials/{ids['anjali_student_id_TO_REVOKE']}/revoke", timeout=30)
     r.raise_for_status()
     print(f"✓ revoked credential #{ids['anjali_student_id_TO_REVOKE']} "
           "(verifiers report REVOKED after Certify's next status-list run, ≤ ~1 min)")

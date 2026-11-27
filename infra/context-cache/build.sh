@@ -8,10 +8,17 @@ cd "$(dirname "$0")"
 mkdir -p certs truststore www.w3.org/ns/credentials www.w3.org/2018/credentials www.w3.org/ns/did ashimst.github.io/ku-vc/contexts w3id.org/security/suites/ed25519-2020 w3id.org/security/suites/jws-2020
 
 # 1. Local CA + multi-SAN server certificate for www.w3.org, ashimst.github.io, w3id.org (10 years; local use only)
-if [ ! -f certs/ku-local-ca.pem ]; then
+#    certs/ and truststore/ are generated per machine and NOT committed (.gitignore): the CA key would
+#    let anyone impersonate these hosts to Certify, Verify and Mimoto.
+if [ ! -f certs/ku-local-ca.pem ] || [ ! -f certs/ku-local-ca.key ]; then
   openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=KU-VC Local Context Cache CA" \
     -keyout certs/ku-local-ca.key -out certs/ku-local-ca.pem 2>/dev/null
+  rm -f certs/www.w3.org.pem certs/certify-nginx.pem          # re-issue both under the new CA
 fi
+chmod 600 certs/ku-local-ca.key
+issued_by_ca() { [ -f "$1.pem" ] && [ -f "$1.key" ] && openssl verify -CAfile certs/ku-local-ca.pem "$1.pem" >/dev/null 2>&1; }
+issued_by_ca certs/www.w3.org     || rm -f certs/www.w3.org.pem
+issued_by_ca certs/certify-nginx  || rm -f certs/certify-nginx.pem
 if [ ! -f certs/www.w3.org.pem ] || ! openssl x509 -in certs/www.w3.org.pem -noout -text | grep -q "ashimst.github.io"; then
   openssl req -newkey rsa:2048 -nodes -subj "/CN=www.w3.org" \
     -keyout certs/www.w3.org.key -out certs/www.w3.org.csr 2>/dev/null
@@ -51,6 +58,8 @@ fetch https://www.w3.org/ns/did/v1              www.w3.org/ns/did/v1
 echo "Pinning KU did:web & local JSON-LD contexts for offline verification…"
 cp -f ../../did-web/output/did.json ashimst.github.io/ku-vc/did.json
 cp -f ../../credential-templates/*-context.json ashimst.github.io/ku-vc/contexts/
+# The logo too: Mimoto renders Inji Web's PDF card server-side and fetches it from this host.
+cp -f ../../credential-templates/ku_logo.png ashimst.github.io/ku-vc/ku_logo.png
 if [ -f ../../kuvc/contexts/w3id.org_security_suites_ed25519-2020_v1.json ]; then
   cp -f ../../kuvc/contexts/w3id.org_security_suites_ed25519-2020_v1.json w3id.org/security/suites/ed25519-2020/v1
 else

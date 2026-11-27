@@ -10,11 +10,14 @@ appear on the dashboard and can be revoked like any other credential.
 SYNTHETIC DATA ONLY. Apache 2.0 License.
 """
 import argparse
+import os
 import time
 
 import requests
 
 ADMIN = "http://127.0.0.1:8501"
+admin = requests.Session()   # the Issuer portal requires a login; scripts send its password as X-Admin-Key
+admin.headers["X-Admin-Key"] = os.environ.get("KU_ADMIN_PASSWORD", "ku-admin-2026")
 
 
 def main():
@@ -24,14 +27,14 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="issue for at most N students (0 = all)")
     a = ap.parse_args()
 
-    students = requests.get(f"{ADMIN}/api/students", params={"school": a.school}, timeout=30).json()
+    students = admin.get(f"{ADMIN}/api/students", params={"school": a.school}, timeout=30).json()
     if a.limit:
         students = students[: a.limit]
     print(f"Issuing '{a.type}' credentials for {len(students)} active students in {a.school}…")
 
     ok, failed, t0 = 0, [], time.perf_counter()
     for st in students:
-        r = requests.post(f"{ADMIN}/api/issue", json={"student_id": st["student_id"], "type": a.type}, timeout=60)
+        r = admin.post(f"{ADMIN}/api/issue", json={"student_id": st["student_id"], "type": a.type}, timeout=60)
         if r.status_code == 200:
             ok += 1
             print(f"  ✓ {st['student_id']:20} {st['full_name']:24} -> credential #{r.json()['id']}")

@@ -61,7 +61,7 @@ sequenceDiagram
 |---|---|---|
 | 1 | Discover the issuer | KU's metadata: issuer id, credential endpoint, the three offers and their scopes |
 | 2 | Prepare the device key | The holder's `did:jwk`, and that the private key is non-extractable |
-| 3 | Sign in at Kathmandu University | The KU sign-in page; a one-time authorization code comes back |
+| 3 | Sign in at Kathmandu University | The KU sign-in page (student ID + PIN, with PKCE); a one-time authorization code comes back |
 | 4 | Exchange the code for a token | Token claims: `sub` = student ID, `scope`, `aud`, `exp` |
 | 5 | Get a nonce | Inji Certify's `c_nonce` |
 | 6 | Sign a proof of possession | JWT header (`kid` = the device's `did:jwk`) and payload (`aud`, `iat`, `nonce`) |
@@ -148,7 +148,7 @@ contexts from the internet.
 
 1. Open http://localhost:3004 and choose **Continue as Guest**.
 2. Choose **Kathmandu University (KU)**, then a credential type, for example **KU Student ID Credential**.
-3. The KU sign-in page opens. Keep `KU-2025-SOE-0016` and press **Sign in and issue**.
+3. The KU sign-in page opens. Keep `KU-2025-SOE-0016`, enter the PIN `2007` and press **Sign in and issue**.
 4. Inji Web shows **Success!** and downloads a PDF card with the credential's QR code.
 5. Verify it: open a desk at http://localhost:8502, choose the **QR image** tab and upload a screenshot of the QR
    code, or scan the printed card with the camera.
@@ -176,8 +176,10 @@ The local CA, the `certify-nginx` certificate and the Mimoto trust store are bui
 
 ## 5. Limits of this proof of concept
 
-- **Sign-in is a stand-in.** ku-auth accepts any synthetic student ID without a password. Production uses KU single
-  sign-on or MOSIP eSignet.
+- **Sign-in is a stand-in.** ku-auth checks that the student exists and is active in KU's database and asks for a
+  PIN, which in this POC is the student's synthetic birth year (`2007` for `KU-2025-SOE-0016`, `2002` for
+  `KU-2020-SOS-0001` and `KU-2023-SOA-0006`). That is easy to guess, and the Issuer portal's own issuance path asks
+  ku-auth for a token by student ID alone. Production uses KU single sign-on or MOSIP eSignet.
 - **Browser storage is not a secure element.** A real wallet keeps keys in the phone's hardware keystore. Clearing site
   data deletes the wallet's credentials and key; credentials bound to the old key can then no longer be presented.
 - **No selective disclosure yet.** A presentation carries the whole credential; the desk displays only its fields.

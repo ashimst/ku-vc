@@ -7,6 +7,9 @@ __pycache__/
 infra/.env
 infra/certs/*.p12
 auth-service/auth_key.pem
+# Local CA, TLS keys and Java truststores: generated per machine by infra/context-cache/build.sh
+infra/context-cache/certs/
+infra/context-cache/truststore/
 
 # Backups & logs
 infra/backups/

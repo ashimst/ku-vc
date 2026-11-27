@@ -8,12 +8,12 @@
     "date_of_birth": "2007-04-22",
     "student_id": "KU-2025-SOE-0016",
     "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAADxUlEQVR4nO2cX0hTURjAj9vKvRUaVJIiVj6UtUzNpdsKhQgJFYz+IEEiCT1UBNmLEPWS9CIEwaAY0UNEfwwRC4kkCh8G0X+oNCpkBJWkUjJUnPRwScbutm+e850/o+/3pJve853fvnPu3bnfuTkVLVsYkRqH7gBMhwQBkCAAEgRAggBIEAAJAiBBACQIgAQBkCAAEgRAggBIEAAJAnDpDoANhcLp/6C+3asmkqTkaFkwA6WkQr0spYK4vdhRZkqRoDRqwK6K/K840gUl7R53x3CPlglyBdn7g9IZSYdNiixBCX2Q1AEFrUi5DlJjx35kxJPAIvgZFB+lsnONvEaRM0iLnYS2cPMIU5AuO/YWER2hCdJrx94uliMcQSbYsbeO4ghBkDl27DGIO8Kcg0ywY4EYiaigxY/IHDsWi/EIJpGQIBkXZjIQiRNniJmWPhYoUfELMnZwxSM+0GhNGoBzTTrzD0TBPJVhCg+FwhzJLppBJo8vC8EIFd3VULMeJAOeDMqK6TkekamaJmkAEgRAggCWLCjrJiAL7mlI2735hkDjqdbOQ51Nk78nGGP7djU3+BtjC7Hp6HTPje7xyZ+6AktA2xDb6fHfH7pTvbWGMVaxaYdv++6T3R0nLh57M/LyTFuXrqjs6BGUu9ztznU/fNbv9fgYYwf2tl7vuzofm2eM9T/pnZ2bdThMmRz1DLGqMu/zd+HI97E1+WtdrmXFBSVfIp+st6Iz0XNXzmqJKil6BNWW+9cXlgYq6/JXrvKUljudTuv1/XsO12wL5K3IO9p1UEtgdjQIcjgc61YXdZw/whirKvN6Pb5vPyIlhRtHvr6/9+jW4PDA3Z4H6qNKhYahXrbB8/nfgHo7+rpyc/XA07625g6X08UYa6prWViIqY8qFRoyqLY88OrDC+vn2bmZqT8To2MfiwqKr124+Wtq/HF4MPafCwrevhz/6+lLxxljod5gqDdovTI4PKA+qlSYcjY1liULwrqdohjub0iUQQAkCIAEAfAIyrppSGSJRtFpPltU2kErXjAWwQg5M6i+3Zthw+YsPPJFQpM0AL+grJiqxVfQ8WsUzUF/jaI580t6ROJEK14wLYmwbk/JKiTXi1mF5PK2AfCBW5aMX6Oo1xF60TbaEDPBkYySdlmF5OodSSr4R76S1uVI3nYIKVsyle04VNCWlO9iCnZKJj2yjE+Cdj0D0L55AHryAgA9uwOAnv4CoEdQPPT8oOyG1qQBSBAACQIgQQAkCIAEAZAgABIEQIIASBAACQIgQQAkCIAEAfwFBUNuf5tFYJEAAAAASUVORK5CYII=",
-    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6Im95VVcyZ3hwRWgtRW8xZFpTRU1QQXN6VFpBQTdoTklic3MzdnBmdXF2eGsiLCJ5IjoiOWJPeEhDOU1zMERtSHk4bUxCX3lTdVdiRldWRnpVcm9MbGYwcVV5Y25SSSJ9#0",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IloxRnVvXzhUMWUwMHFlVzVWcW43aVFfbFNsZ1BHbHpPQUlrd2h6MlhFLW8iLCJ5Ijoid25oblFTdzRjQlRIbW5wTXF5MkZ4VHVmZXlRQzN3X2VqeVltbUlQVFE5TSJ9#0",
     "programme": "BE Computer Engineering"
   },
   "validUntil": "2029-08-31T23:59:59Z",
-  "validFrom": "2026-11-27T13:51:39.916Z",
-  "id": "https://ashimst.github.io/ku-vc/credentials/4fa88031-2efa-49d5-b1b0-ee537f21dee6",
+  "validFrom": "2026-11-27T17:17:22.536Z",
+  "id": "https://ashimst.github.io/ku-vc/credentials/b7dbb14e-e5c8-40e6-a9fe-f288a9b28683",
   "type": [
     "VerifiableCredential",
     "KUStudentIDCredential"
@@ -26,16 +26,16 @@
   "issuer": "did:web:ashimst.github.io:ku-vc",
   "credentialStatus": {
     "statusPurpose": "revocation",
-    "statusListIndex": "56391",
-    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#56391",
+    "statusListIndex": "99016",
+    "id": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91#99016",
     "type": "BitstringStatusListEntry",
     "statusListCredential": "https://certify-nginx/v1/certify/credentials/status-list/03b0a630-9c93-46fd-9dc0-7006bf606b91"
   },
   "proof": {
     "type": "Ed25519Signature2020",
-    "created": "2026-11-27T13:51:39Z",
+    "created": "2026-11-27T17:17:22Z",
     "proofPurpose": "assertionMethod",
     "verificationMethod": "did:web:ashimst.github.io:ku-vc#eIhpl_7I_apANCvFWMaYwT1Nc5ISeoDNx6fqo_QzQEo",
-    "proofValue": "zmsUrFadaXWyZMnT8Djh1fdjid8gK48CEDtAfJ8gNUJUiTPCDaEoJ7GJSHeC72SbKcXXyyHfvuUDWbjN6Zj9srqw"
+    "proofValue": "zNYdFbf3Srt7YAqRPz2YCfzVYkk1jXPZTb46Yp5m6ZHnm4eTqHTQLtyn3ExatDu4rgrAfLdha8L4f6bd6ghqD28o"
   }
 }

@@ -427,8 +427,11 @@
       const fields = (p.q.claims || []).map((c) => label(c.path[c.path.length - 1])).join(", ") || "all fields";
       return `<li><b>${esc(meta.label_en || typeOfQuery(p.qid))}</b><br><span class="w-text">The desk will see: ${esc(fields)}</span></li>`;
     }).join("");
+    const sigBadge = rq.signature_checked
+      ? '<span class="pill ok">✓ Signed request verified (EdDSA)</span>'
+      : '<span class="pill bad">⚠ Request signature not verified</span>';
     $screen.innerHTML = `<div class="w-head"><b>Share with this verifier?</b><span class="ne-sm">यो प्रमाणीकरणकर्तासँग साझा गर्ने?</span></div>
-      <div class="w-ask"><span class="w-text">Request from</span><code>${esc(req.client_id)}</code></div>
+      <div class="w-ask"><span class="w-text">Request from</span><code>${esc(req.client_id)}</code><div style="margin-top:6px">${sigBadge}</div></div>
       <ul class="w-share">${fieldsList}</ul>
       <p class="w-text fine">The whole credential is sent; the desk displays only the fields above. Your wallet signs the answer with its key, for this request only.</p>
       <div class="w-foot"><button class="btn" id="share">Share · साझा गर्नुहोस्</button><button class="btn ghost" id="decline">Decline</button></div>`;

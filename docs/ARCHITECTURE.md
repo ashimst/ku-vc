@@ -58,7 +58,7 @@ flowchart TB
             WEB["Inji Web + Mimoto<br/>browser wallet"]
         end
         subgraph KU["KU-VC Python services (this repo): one app per party"]
-            AUTH["ku-auth<br/>mock student login"]
+            AUTH["ku-auth<br/>student sign-in (ID + PIN)"]
             ADMIN["Issuer portal :8501<br/>KU back office"]
             WAL["Student wallet :8503<br/>browser wallet + relay"]
             VP["Verifier desks :8502<br/>EN + नेपाली"]
@@ -164,7 +164,7 @@ flowchart LR
 |---|---|---|---|
 | `ku-postgres` | `postgres:15` | — | DBs `inji_certify` (KU tables + Certify), `inji_mimoto`, `inji_verify`, and `ku_verifier` (the desks' own, login `ku_verifier`) |
 | `ku-redis` | `redis:7-alpine` | — | Mimoto cache |
-| `ku-auth` | `ku-vc-python:1.0` | 8088 | Mock OAuth server: RS256 tokens with `sub=<student_id>` |
+| `ku-auth` | `ku-vc-python:1.0` | 8088 | Stand-in OAuth server: student ID + PIN checked against KU's database, PKCE S256; RS256 tokens with `sub=<student_id>` |
 | `ku-certify` | `injistack/inji-certify-with-plugins:1.0.0-rc.1` | 8090 | Issuer: OpenID4VCI, signing, status list |
 | `ku-certify-nginx` | `nginx:stable` | 8091 | Public face of Certify + static issuer config |
 | `ku-mimoto` / `ku-inji-web` | `injistack/mimoto` / `inji-web:1.0.0-rc.1` | 8099 / 3004 | Browser wallet |

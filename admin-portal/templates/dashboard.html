@@ -8,7 +8,7 @@
   <div class="card kpi"><div class="label">Students</div><div class="value">{{ m.students }}</div>
     <div class="hint">{{ m.active }} active · {{ m.expired }} past valid-until</div></div>
   <div class="card kpi"><div class="label">Credentials issued{% if m.since %} <span title="since the last demo reset">· since reset</span>{% endif %}</div><div class="value">{{ m.issued }}</div>
-    <div class="hint">{% for t, n in m.by_type.items() %}{{ CREDENTIAL_TYPES[t].label_en }}: {{ n }}{{ " · " if not loop.last }}{% else %}Issue one from a student's page{% endfor %}</div></div>
+    <div class="hint">{% for t, n in m.by_type.items() %}{{ CREDENTIAL_TYPES[t].label_en if t in CREDENTIAL_TYPES else t }}: {{ n }}{{ " · " if not loop.last }}{% else %}Issue one from a student's page{% endfor %}</div></div>
   <div class="card kpi"><div class="label">Revoked</div><div class="value">{{ m.revoked }}</div>
     <div class="hint">Bitstring Status List (W3C)</div></div>
   <div class="card kpi"><div class="label">Verifications{% if not m.verifier_up %} <span class="pill bad">verifier offline</span>{% endif %}</div><div class="value">{{ m.verifications }}</div>

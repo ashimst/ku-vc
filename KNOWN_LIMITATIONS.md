@@ -6,7 +6,7 @@ overstates the system. Each item gives the cause, its impact, and the proposed f
 | # | Limitation | Impact | Status / Mitigation |
 |---|---|---|---|
 | 1 | Verification needs internet (GitHub Pages) | Rural / offline desks cannot verify | **SOLVED**: `ku-context-cache` now pins `www.w3.org`, `w3id.org`, and `ashimst.github.io/ku-vc` (`did.json` + KU contexts) locally on `ctx_net` |
-| 2 | No cryptographic selective disclosure | Verifier receives every claim in the credential shown | Purpose-specific `KUStudentFitnessCredential` fallback; SD-JWT VC (`dc+sd-jwt`) in Phase 3 |
+| 2 | Selective disclosure (`dc+sd-jwt`) | Verifier receives every claim in `ldp_vc` | **SOLVED (API/Certify+Verify)**: Added `KUStudentHealthSDJWT` (`dc+sd-jwt`, `ES256`); medical claims are hashed in `_sd` and stripped disclosures verify (`SUCCESS`) in Inji Verify. Browser wallet UI still uses `ldp_vc` + `KUStudentFitnessCredential`. |
 | 3 | Status list URL is Docker-internal | Third-party verifiers outside this laptop cannot check revocation | Set a public Certify domain (Cloudflare Tunnel / real host) before issuing |
 | 4 | Revocation takes up to ~60 s to appear | Brief window where a revoked VC still verifies | **SOLVED**: `mosip.certify.batch.status-list-update.cron-expression=*/5 * * * * *` reduces window to <=5 s |
 | 5 | Browser wallets, not phones | Keys sit in browser storage, not a hardware keystore; the Admin Portal's demo wallet keeps keys server-side | Inji Wallet (mobile) in Phase 3 |
@@ -15,7 +15,7 @@ overstates the system. Each item gives the cause, its impact, and the proposed f
 | 8 | QR codes with photos are dense (version 33) | Older phone cameras may struggle | Larger on-screen QR, QR image upload, or photo-less credential + desk photo check |
 | 9 | Inji rc.1 quirks | Workarounds required | See [MIGRATION_NOTES.md](MIGRATION_NOTES.md) |
 | 10 | Scan mode has no holder binding | A copied QR passes the *Scan QR* tabs (not the wallet request) | Accept wallet requests (OpenID4VP) only, once every holder has a wallet |
-| 11 | Verifier uses KU's DID as `client_id` | Requests are signed "as" KU; the wallet shows KU's DID as the requester and does not check the signature | Give each verifier its own DID and key in Inji Verify; verify request objects in the wallet |
+| 11 | Verifier uses KU's DID as `client_id` | Requests are signed "as" KU; wallet shows KU's DID as the requester | **PARTIALLY SOLVED**: `student-wallet` now cryptographically verifies the `EdDSA` signature of Inji Verify's VP request JWT against `/v1/verify/did.json` (`signature_checked: true`). Giving each desk its own separate DID remains a Phase 3 multi-tenant deployment task. |
 | 12 | One Postgres server for all parties | Separate databases and a separate verifier login, but one server and one superuser for MOSIP + KU | Separate servers / managed databases per party in production |
 
 ---

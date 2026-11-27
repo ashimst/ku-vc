@@ -261,6 +261,8 @@ services:
       KUVC_PROOF_AUDIENCE: https://certify-nginx
       KUVC_VERIFY_URL: http://verify-service:8080/v1/verify
       KUVC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/inji_certify
+      KU_ADMIN_USER: ${KU_ADMIN_USER:-admin}
+      KU_ADMIN_PASSWORD: ${KU_ADMIN_PASSWORD:-ku-admin-2026}
     volumes:
       - ../kuvc:/app/kuvc:ro
       - ../admin-portal:/app/admin-portal:ro
