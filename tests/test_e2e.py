@@ -11,7 +11,7 @@ import time
 import pytest
 import requests
 
-from conftest import ACTIVE, ADMIN, EXPIRED, UNFIT, present
+from conftest import ACTIVE, ADMIN, EXPIRED, UNFIT, admin_session, present
 from kuvc import qr
 from kuvc.issuer import IssuanceError, issue_credential
 from kuvc.verifier import verify_credential
@@ -60,13 +60,14 @@ def test_unknown_student_cannot_be_issued():
 
 
 def test_deactivated_student_cannot_be_issued():
+    adm = admin_session()
     toggle = f"{ADMIN}/students/{ACTIVE}/toggle-active"
-    assert requests.post(toggle, allow_redirects=False, timeout=10).status_code == 303
+    assert adm.post(toggle, allow_redirects=False, timeout=10).status_code == 303
     try:
         with pytest.raises(IssuanceError):
             issue_credential(ACTIVE, "id")
     finally:
-        requests.post(toggle, allow_redirects=False, timeout=10)   # re-activate
+        adm.post(toggle, allow_redirects=False, timeout=10)   # re-activate
     assert verify_credential(issue_credential(ACTIVE, "id")).status == "SUCCESS"
 
 
@@ -132,9 +133,10 @@ def test_garbage_input_is_handled():
 
 
 def test_verifications_are_logged_without_personal_data(id_vc):
-    before = requests.get(f"{ADMIN}/api/metrics", timeout=10).json()["verifications"]
+    adm = admin_session()
+    before = adm.get(f"{ADMIN}/api/metrics", timeout=10).json()["verifications"]
     present("library", id_vc)
-    after = requests.get(f"{ADMIN}/api/metrics", timeout=10).json()["verifications"]
+    after = adm.get(f"{ADMIN}/api/metrics", timeout=10).json()["verifications"]
     assert after == before + 1
 
 
@@ -152,12 +154,13 @@ def test_postgres_not_published_to_host():
 # ---------------------------------------------------------------- revocation (slow)
 @pytest.mark.slow
 def test_revocation_end_to_end():
-    issued = requests.post(f"{ADMIN}/api/issue", json={"student_id": ACTIVE, "type": "id"}, timeout=60)
+    adm = admin_session()
+    issued = adm.post(f"{ADMIN}/api/issue", json={"student_id": ACTIVE, "type": "id"}, timeout=60)
     issued.raise_for_status()
     cid, vc = issued.json()["id"], issued.json()["credential"]
     assert verify_credential(vc).status == "SUCCESS"
 
-    r = requests.post(f"{ADMIN}/api/credentials/{cid}/revoke", timeout=30)
+    r = adm.post(f"{ADMIN}/api/credentials/{cid}/revoke", timeout=30)
     assert r.status_code == 200, r.text
 
     deadline, status = time.time() + 150, None     # status-list batch job runs every minute

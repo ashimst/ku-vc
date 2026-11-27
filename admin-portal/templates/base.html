@@ -24,6 +24,11 @@
       <a href="{{ config.PUBLIC_VERIFIER_URL }}/">Verifier desks</a>
       <a href="{{ config.PUBLIC_HOME_URL }}/docs">How it works</a>
     </nav>
+    {% if request is defined and request.state is defined and request.state.admin_user %}
+      <form method="post" action="/logout" style="margin:0">
+        <button type="submit" class="btn" style="padding:5px 10px;font-size:12px">Sign out ({{ request.state.admin_user }})</button>
+      </form>
+    {% endif %}
     <span class="env-badge">POC · SYNTHETIC DATA</span>
   </div>
 </header>

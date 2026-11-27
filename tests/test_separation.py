@@ -9,7 +9,7 @@ import time
 import pytest
 import requests
 
-from conftest import ACTIVE, ADMIN, HOME, VERIFIER, WALLET, present
+from conftest import ACTIVE, ADMIN, HOME, VERIFIER, WALLET, admin_session, present
 from test_wallet_docs import wallet_issue
 
 
@@ -50,7 +50,7 @@ def test_verifier_publishes_only_anonymous_stats():
 
 def test_issuer_sees_wallet_issued_credential_in_certify_ledger():
     vc, _ = wallet_issue(ACTIVE, "KUStudentHealthCredential", "ku_student_health_vc_ldp")
-    rows = requests.get(f"{ADMIN}/api/issued", params={"student_id": ACTIVE}, timeout=30).json()
+    rows = admin_session().get(f"{ADMIN}/api/issued", params={"student_id": ACTIVE}, timeout=30).json()
     row = next(r for r in rows if r["credential_id"] == vc["id"])
     assert row["portal_id"] is None                  # KU holds no copy of a wallet credential
     assert row["slot"][1] == int(vc["credentialStatus"]["statusListIndex"])
@@ -60,9 +60,10 @@ def test_issuer_sees_wallet_issued_credential_in_certify_ledger():
 def test_issuer_revokes_wallet_credential_via_ledger():
     vc, _ = wallet_issue(ACTIVE, "KUStudentIDCredential", "ku_student_id_vc_ldp")
     assert present("library", vc)["result"] == "SUCCESS"
-    rows = requests.get(f"{ADMIN}/api/issued", params={"student_id": ACTIVE}, timeout=30).json()
+    adm = admin_session()
+    rows = adm.get(f"{ADMIN}/api/issued", params={"student_id": ACTIVE}, timeout=30).json()
     lid = next(r["lid"] for r in rows if r["credential_id"] == vc["id"])
-    assert requests.post(f"{ADMIN}/api/issued/{lid}/revoke", timeout=30).json()["revoked"] is True
+    assert adm.post(f"{ADMIN}/api/issued/{lid}/revoke", timeout=30).json()["revoked"] is True
     deadline = time.time() + 120
     while time.time() < deadline:
         if present("library", vc)["result"] == "REVOKED":

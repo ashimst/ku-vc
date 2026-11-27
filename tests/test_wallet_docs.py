@@ -25,7 +25,7 @@ def wallet_issue(student_id: str, config_id: str, scope: str, key=None):
 
     # 1. the student signs in on KU's page; KU redirects back with a code
     r = requests.post(f"{AUTH}/authorize", allow_redirects=False, timeout=10,
-                      data={"student_id": student_id, "scope": scope, "state": "s1",
+                      data={"student_id": student_id, "pin": "2007", "scope": scope, "state": "s1",
                             "redirect_uri": f"{WALLET}/callback"})
     assert r.status_code == 302
     q = parse_qs(urlparse(r.headers["location"]).query)
@@ -56,7 +56,7 @@ def test_wallet_issues_credential_bound_to_holder_key():
 
 def test_wallet_code_cannot_be_reused():
     r = requests.post(f"{AUTH}/authorize", allow_redirects=False, timeout=10,
-                      data={"student_id": ACTIVE, "scope": "ku_student_id_vc_ldp", "state": "x",
+                      data={"student_id": ACTIVE, "pin": "2007", "scope": "ku_student_id_vc_ldp", "state": "x",
                             "redirect_uri": f"{WALLET}/callback"})
     code = parse_qs(urlparse(r.headers["location"]).query)["code"][0]
     assert requests.post(f"{WALLET}/api/token", json={"code": code}, timeout=30).status_code == 200

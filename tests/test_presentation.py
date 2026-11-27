@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import requests
 
-from conftest import ACTIVE, ADMIN, VERIFIER, WALLET
+from conftest import ACTIVE, ADMIN, VERIFIER, admin_session, WALLET
 from kuvc import presentation as P
 from kuvc.issuer import new_holder_key
 from test_wallet_docs import wallet_issue
@@ -119,9 +119,10 @@ def test_browser_and_python_use_the_same_pinned_contexts():
 def test_revoked_credential_in_a_presentation_is_reported_revoked():
     key = new_holder_key()
     vc, _ = wallet_issue(ACTIVE, ID, "ku_student_id_vc_ldp", key)
-    rows = requests.get(f"{ADMIN}/api/issued", params={"student_id": ACTIVE}, timeout=30).json()
+    adm = admin_session()
+    rows = adm.get(f"{ADMIN}/api/issued", params={"student_id": ACTIVE}, timeout=30).json()
     lid = next(r["lid"] for r in rows if r["credential_id"] == vc["id"])
-    requests.post(f"{ADMIN}/api/issued/{lid}/revoke", timeout=30).raise_for_status()
+    adm.post(f"{ADMIN}/api/issued/{lid}/revoke", timeout=30).raise_for_status()
     deadline = time.time() + 120
     while True:
         txn, req = open_request("library")

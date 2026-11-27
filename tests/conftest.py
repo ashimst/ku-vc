@@ -54,6 +54,13 @@ def unfit_fitness_vc():
     return issue_credential(UNFIT, "fitness")
 
 
+def admin_session() -> requests.Session:
+    s = requests.Session()
+    r = s.post(f"{ADMIN}/login", data={"username": "admin", "password": "ku-admin-2026"}, allow_redirects=False, timeout=10)
+    assert r.status_code == 302
+    return s
+
+
 def present(policy: str, data) -> dict:
     r = requests.post(f"{VERIFIER}/api/verify/{policy}", json={"data": data}, timeout=60)
     r.raise_for_status()

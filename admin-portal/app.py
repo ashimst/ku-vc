@@ -17,8 +17,11 @@ Apache 2.0 License. SYNTHETIC DATA ONLY.
 """
 import base64
 import hashlib
+import hmac
 import io
 import json
+import os
+import secrets
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -48,6 +51,77 @@ app.mount("/static/ku", StaticFiles(directory=KUVC_STATIC), name="ku-static")
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals.update(CREDENTIAL_TYPES=CREDENTIAL_TYPES, label=label, config=config,
                              today=date.today, asset_v=f"{kuvc.__version__}-{int(datetime.now().timestamp())}")
+
+ADMIN_USER = os.environ.get("KU_ADMIN_USER", "admin")
+ADMIN_PASSWORD = os.environ.get("KU_ADMIN_PASSWORD", "ku-admin-2026")
+_SESSION_SECRET = os.environ.get("KU_ADMIN_SESSION_SECRET", secrets.token_hex(32)).encode("utf-8")
+SESSION_COOKIE = "ku_admin_session"
+
+
+def _sign_session(user: str) -> str:
+    exp = int(datetime.now(timezone.utc).timestamp()) + 8 * 3600
+    payload = f"{user}:{exp}"
+    sig = hmac.new(_SESSION_SECRET, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{payload}:{sig}"
+
+
+def _verify_session(token: str | None) -> str | None:
+    if not token:
+        return None
+    parts = token.split(":")
+    if len(parts) != 3:
+        return None
+    user, exp_s, sig = parts
+    try:
+        if int(exp_s) < int(datetime.now(timezone.utc).timestamp()):
+            return None
+    except ValueError:
+        return None
+    expected = hmac.new(_SESSION_SECRET, f"{user}:{exp_s}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return user if hmac.compare_digest(sig, expected) else None
+
+
+@app.middleware("http")
+async def require_admin_session(request: Request, call_next):
+    path = request.url.path
+    if path in ("/health", "/login") or path.startswith("/static/"):
+        request.state.admin_user = _verify_session(request.cookies.get(SESSION_COOKIE))
+        return await call_next(request)
+    user = _verify_session(request.cookies.get(SESSION_COOKIE))
+    if not user and request.headers.get("X-Admin-Key") == ADMIN_PASSWORD:
+        user = ADMIN_USER
+    if not user:
+        if path.startswith("/api/"):
+            return JSONResponse({"detail": "Authentication required"}, status_code=401)
+        return RedirectResponse(f"/login?next={path}", status_code=302)
+    request.state.admin_user = user
+    return await call_next(request)
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page(request: Request, next: str = "/"):
+    return templates.TemplateResponse(request, "login.html", {"nav": "", "next_url": next, "error": ""})
+
+
+@app.post("/login")
+def login_submit(request: Request, username: str = Form(...), password: str = Form(...), next: str = Form("/")):
+    if secrets.compare_digest(username.strip(), ADMIN_USER) and secrets.compare_digest(password, ADMIN_PASSWORD):
+        target = next if next.startswith("/") else "/"
+        resp = RedirectResponse(target, status_code=302)
+        resp.set_cookie(SESSION_COOKIE, _sign_session(ADMIN_USER), httponly=True, samesite="lax", max_age=8 * 3600)
+        return resp
+    return templates.TemplateResponse(
+        request, "login.html",
+        {"nav": "", "next_url": next, "error": "Invalid username or password."},
+        status_code=401,
+    )
+
+
+@app.post("/logout")
+def logout():
+    resp = RedirectResponse("/login", status_code=302)
+    resp.delete_cookie(SESSION_COOKIE)
+    return resp
 
 SCHOOLS = {
     "School of Science": "SOS", "School of Engineering": "SOE", "School of Management": "SOM",

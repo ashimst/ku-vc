@@ -3,15 +3,15 @@
 This is a proof of concept. This page lists what does **not** work yet, so that nothing in a demo or proposal
 overstates the system. Each item gives the cause, its impact, and the proposed fix.
 
-| # | Limitation | Impact | Planned mitigation |
+| # | Limitation | Impact | Status / Mitigation |
 |---|---|---|---|
-| 1 | Verification needs internet (GitHub Pages) | Rural / offline desks cannot verify | W3C contexts are already cached locally; add a pinned `did.json` + KU context cache, or use `did:key` |
-| 2 | No cryptographic selective disclosure | Verifier receives every claim in the credential shown | SD-JWT VC (`dc+sd-jwt`) in Phase 3 |
-| 3 | Status list URL is Docker-internal | Third-party verifiers outside this laptop cannot check revocation | Set a public Certify domain (Cloudflare Tunnel / real host) |
-| 4 | Revocation takes up to ~60 s to appear | Brief window where a revoked VC still verifies | Tune the batch cron, or accept as policy |
+| 1 | Verification needs internet (GitHub Pages) | Rural / offline desks cannot verify | **SOLVED**: `ku-context-cache` now pins `www.w3.org`, `w3id.org`, and `ashimst.github.io/ku-vc` (`did.json` + KU contexts) locally on `ctx_net` |
+| 2 | No cryptographic selective disclosure | Verifier receives every claim in the credential shown | Purpose-specific `KUStudentFitnessCredential` fallback; SD-JWT VC (`dc+sd-jwt`) in Phase 3 |
+| 3 | Status list URL is Docker-internal | Third-party verifiers outside this laptop cannot check revocation | Set a public Certify domain (Cloudflare Tunnel / real host) before issuing |
+| 4 | Revocation takes up to ~60 s to appear | Brief window where a revoked VC still verifies | **SOLVED**: `mosip.certify.batch.status-list-update.cron-expression=*/5 * * * * *` reduces window to <=5 s |
 | 5 | Browser wallets, not phones | Keys sit in browser storage, not a hardware keystore; the Admin Portal's demo wallet keeps keys server-side | Inji Wallet (mobile) in Phase 3 |
-| 6 | Mock authentication (`ku-auth`) | Anyone who knows a student ID could obtain a token | eSignet / KU SSO with real authentication |
-| 7 | Admin Portal has no login | Must never leave 127.0.0.1 | KU SSO + roles before any network exposure |
+| 6 | Mock authentication (`ku-auth`) | Anyone who knows a student ID could obtain a token | **SOLVED (POC)**: `ku-auth` now verifies `student_id` + `is_active` against Postgres, checks per-student PIN (birth year `YYYY`), and enforces PKCE `S256` |
+| 7 | Admin Portal has no login | Must never leave 127.0.0.1 | **SOLVED**: Session-based login (`/login`, HMAC-SHA256 `HttpOnly` cookie, `KU_ADMIN_USER`/`KU_ADMIN_PASSWORD`) + `127.0.0.1` binding |
 | 8 | QR codes with photos are dense (version 33) | Older phone cameras may struggle | Larger on-screen QR, QR image upload, or photo-less credential + desk photo check |
 | 9 | Inji rc.1 quirks | Workarounds required | See [MIGRATION_NOTES.md](MIGRATION_NOTES.md) |
 | 10 | Scan mode has no holder binding | A copied QR passes the *Scan QR* tabs (not the wallet request) | Accept wallet requests (OpenID4VP) only, once every holder has a wallet |

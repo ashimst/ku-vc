@@ -222,10 +222,15 @@
     }
     await pace();
     const state = randomId();
+    const verifierBytes = crypto.getRandomValues(new Uint8Array(32));
+    const code_verifier = btoa(String.fromCharCode(...verifierBytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code_verifier));
+    const code_challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const redirect = location.origin + "/callback";
     const url = `${issuer.authorize_url}?` + new URLSearchParams({
-      client_id: "ku-student-wallet", response_type: "code", scope: offer.scope, redirect_uri: redirect, state });
-    ssave(FLOW, { state, offer, proof_audience: issuer.proof_audience, started: Date.now() });
+      client_id: "ku-student-wallet", response_type: "code", scope: offer.scope,
+      redirect_uri: redirect, state, code_challenge, code_challenge_method: "S256" });
+    ssave(FLOW, { state, code_verifier, offer, proof_audience: issuer.proof_audience, started: Date.now() });
     setStep("login", { state: "run", data: { redirect_to: url } });
     $screen.innerHTML = `<div class="w-head"><b>${esc(offer.label_en)}</b></div><p class="w-text"><span class="spinner"></span> Opening Kathmandu University sign-in…</p>`;
     await pace();
@@ -248,7 +253,7 @@
     try {
       await pace();
       setStep("token", { state: "run" });
-      const tok = await api("token", { code });
+      const tok = await api("token", { code, code_verifier: flow.code_verifier || "" });
       setStep("token", { state: "done", ms: tok.ms, data: tok.shown });
 
       await pace();

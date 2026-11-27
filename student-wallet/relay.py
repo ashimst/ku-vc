@@ -80,14 +80,18 @@ def issuer_metadata():
 
 class TokenRequest(BaseModel):
     code: str
+    code_verifier: str = ""
 
 
 @router.post("/token")
 def token(body: TokenRequest):
-    """Step 3: exchange the authorization code from the KU login for an access token."""
+    """Step 3: exchange the authorization code (and PKCE code_verifier) for an access token."""
     t0 = time.perf_counter()
+    form = {"grant_type": "authorization_code", "code": body.code}
+    if body.code_verifier:
+        form["code_verifier"] = body.code_verifier
     r = requests.post(f"{config.AUTH_URL}/oauth/token",
-                      data={"grant_type": "authorization_code", "code": body.code},
+                      data=form,
                       timeout=config.HTTP_TIMEOUT)
     if r.status_code != 200:
         raise HTTPException(400, "The sign-in code was not accepted (already used or expired). Start again.")

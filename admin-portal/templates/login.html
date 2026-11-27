@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin Sign In{% endblock %}
+{% block content %}
+<div style="max-width:420px;margin:40px auto">
+  <div class="card">
+    <h2 style="margin-top:0">Admin Portal Sign In</h2>
+    <p class="muted">Kathmandu University credential issuer back office (<code>127.0.0.1</code> only).</p>
+    {% if error %}
+      <div class="flash err" style="margin:12px 0">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="next" value="{{ next_url or '/' }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="admin" required autofocus style="width:100%;margin-bottom:12px">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required style="width:100%;margin-bottom:16px">
+      <button type="submit" class="btn primary" style="width:100%">Sign in</button>
+    </form>
+    <p class="muted" style="font-size:12px;margin-top:14px">
+      Default POC credentials: <code>admin</code> / <code>ku-admin-2026</code> (set via <code>KU_ADMIN_USER</code> / <code>KU_ADMIN_PASSWORD</code>).
+    </p>
+  </div>
+</div>
+{% endblock %}
