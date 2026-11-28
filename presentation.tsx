@@ -5,6 +5,7 @@ import vcToVpHtml from './vc-to-vp-widget.html';
 import injiArchHtml from './inji-arch-widget.html';
 import twoDidsHtml from './two-dids-widget.html';
 import hospitalAiVcHtml from './hospital-ai-vc-widget.html';
+import digiLockerArchHtml from './digilocker-arch-widget.html';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1883,6 +1884,26 @@ function SlideHospitalAI() {
   );
 }
 
+function SlideDigiLockerArch() {
+  return (
+    <div className="h-full flex flex-col justify-center">
+      <SlideHeader
+        badge="Q1 · DigiLocker · Interactive"
+        headline="DigiLocker OAuth 2.0 &amp; Federated Pull Architecture"
+        subline="Step through MeriPehchaan SSO consent, OAuth 2.0 token exchange, API Setu Document URI pull, and PKI verification."
+        accent="violet"
+      />
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <iframe
+          srcDoc={digiLockerArchHtml}
+          title="DigiLocker OAuth 2.0 & Federated Pull Architecture"
+          style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
+        />
+      </div>
+    </div>
+  );
+}
+
 const SLIDES = [
   { id: 1, badge: 'Overview', title: 'Verifiable Credentials in Healthcare', accent: 'blue', Component: Slide1 },
   { id: 2, badge: 'Foundations', title: 'Why Verifiable Credentials?', accent: 'blue', Component: Slide2 },
@@ -1891,7 +1912,7 @@ const SLIDES = [
   { id: 5, badge: 'Foundations · Interactive', title: 'How Two DIDs Work (Holder vs. Thief)', accent: 'blue', Component: SlideTwoDids },
   { id: 6, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
   { id: 7, badge: 'Q1 · Inji · Interactive', title: 'Interactive MOSIP Inji Architecture', accent: 'emerald', Component: SlideInjiArch },
-  { id: 8, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
+  { id: 8, badge: 'Q1 · DigiLocker · Interactive', title: 'Interactive DigiLocker Architecture', accent: 'violet', Component: SlideDigiLockerArch },
   { id: 9, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
   { id: 10, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
   { id: 11, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiLocker OAuth 2.0 &amp; Federated Pull Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+  :root {
+    color-scheme: light;
+    --ff-sans: 'Google Sans Flex', 'Segoe UI', system-ui, sans-serif;
+    --ff-mono: 'Google Sans Code', ui-monospace, monospace;
+    --surface: #fdfcfc;
+    --surface-dim: #f2f0f0;
+    --surface-bright: #ffffff;
+    --surface-container: #f2f0f0;
+    --surface-container-high: #e6e6e6;
+    --on-surface: #0f172a;
+    --on-surface-variant: rgba(15, 23, 42, 0.65);
+    --on-surface-low: rgba(15, 23, 42, 0.1);
+    --primary: #7c3aed;
+    --accent: #ddd6fe;
+    --accent-container: #ede9fe;
+    --outline: #94a3b8;
+    --stroke-default: #e2e8f0;
+    --r-container: 24px;
+    --r-l: 18px;
+    --r-full: 999px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 6px 8px;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--ff-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .widget-container {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 12px; background: var(--surface-bright);
+    border: 1px solid var(--stroke-default); border-radius: var(--r-l);
+  }
+  .seg-group {
+    display: flex; flex-wrap: wrap; background: var(--surface-dim);
+    padding: 3px; border-radius: var(--r-full); gap: 3px;
+  }
+  .seg-btn {
+    padding: 6px 12px; border: 1px solid transparent; border-radius: var(--r-full);
+    background: transparent; font-family: var(--ff-sans); font-size: 13px; font-weight: 500;
+    cursor: pointer; color: var(--on-surface-variant);
+  }
+  .seg-btn.is-active {
+    background: var(--surface-bright); color: var(--on-surface);
+    border-color: var(--stroke-default); font-weight: 600;
+  }
+  .step-nav-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .step-counter { font-family: var(--ff-mono); font-size: 12.5px; color: var(--on-surface-variant); min-width: 34px; text-align: center; }
+  button.nav-btn {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px; padding: 0 12px; font-family: var(--ff-sans); font-size: 13px; font-weight: 500;
+    color: var(--on-surface); background: var(--surface-bright); border: 1px solid var(--stroke-default);
+    border-radius: 999px; cursor: pointer;
+  }
+  button.nav-btn:hover { background: var(--surface-container-high); }
+  button.nav-btn.is-accent { background: var(--accent); border-color: transparent; font-weight: 600; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .diagram-surface {
+    background: var(--surface-bright); border: 1px solid var(--stroke-default);
+    border-radius: var(--r-container); padding: 10px; overflow: hidden;
+  }
+  .diagram-svg { width: 100%; max-width: 660px; height: auto; display: block; margin: 0 auto; user-select: none; }
+  .diagram-svg text { stroke: none; paint-order: fill; }
+  .arch-node { cursor: pointer; transition: opacity 220ms ease; }
+  .arch-node > rect.node-box { transition: stroke 200ms ease, stroke-width 200ms ease; }
+  .arch-node:hover > rect.node-box { stroke: var(--on-surface); stroke-width: 1.8; }
+  .arch-node.is-dimmed { opacity: 0.36; }
+  .arch-node.is-selected > rect.node-box { stroke: var(--primary); stroke-width: 2.2; }
+  .arch-edge { transition: opacity 220ms ease; }
+  .arch-edge.is-dimmed { opacity: 0.22; }
+  .arch-edge.is-active .edge-line { stroke: var(--primary); stroke-width: 1.8; }
+  .arch-edge.is-active .edge-pill-bg { fill: var(--accent-container); }
+  .edge-pulse {
+    fill: none; stroke: var(--primary); stroke-width: 2.2; stroke-linecap: round;
+    stroke-dasharray: 10 140; opacity: 0; pointer-events: none;
+  }
+  .arch-edge.is-active .edge-pulse { opacity: 0.95; animation: flowPulse 1.6s linear infinite; }
+  @keyframes flowPulse { 0% { stroke-dashoffset: 150; } 100% { stroke-dashoffset: 0; } }
+  .detail-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .inspector-panel {
+    background: var(--surface-dim); border: 1px solid var(--stroke-default);
+    border-radius: var(--r-l); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .node-panel {
+    background: var(--surface-bright); border: 1px solid var(--stroke-default);
+    border-radius: var(--r-l); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .panel-eyebrow {
+    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--on-surface-variant); margin: 0;
+  }
+  .panel-title { margin: 2px 0 0; font-size: 15px; font-weight: 600; color: var(--on-surface); }
+  .panel-desc { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--on-surface); }
+  .kv-list { display: flex; flex-direction: column; gap: 6px; }
+  .kv-row { display: flex; flex-direction: column; gap: 1px; padding-top: 6px; border-top: 1px solid var(--on-surface-low); }
+  .kv-label { font-size: 11px; color: var(--on-surface-variant); }
+  .kv-value { font-family: var(--ff-mono); font-size: 12px; color: var(--on-surface); word-break: break-word; }
+  .component-list { margin: 0; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.35; }
+  .protocol-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .protocol-tag {
+    font-family: var(--ff-mono); font-size: 11px; padding: 2px 9px;
+    border-radius: var(--r-full); background: var(--surface-dim); color: var(--on-surface);
+    border: 1px solid var(--stroke-default);
+  }
+  @media (min-width: 820px) {
+    .widget-container { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 10px; align-items: start; }
+    .step-toolbar { grid-column: 1 / -1; }
+    .diagram-surface { grid-column: 1; }
+    .diagram-svg { max-width: 100%; max-height: 390px; }
+    .detail-grid { grid-column: 2; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="widget-container">
+  <div class="step-toolbar">
+    <div class="seg-group step-tabs" role="tablist" aria-label="DigiLocker transaction stages">
+      <button type="button" class="seg-btn is-active" role="tab" data-step="1" aria-selected="true">1. Consent</button>
+      <button type="button" class="seg-btn" role="tab" data-step="2" aria-selected="false">2. Token</button>
+      <button type="button" class="seg-btn" role="tab" data-step="3" aria-selected="false">3. URI Pull</button>
+      <button type="button" class="seg-btn" role="tab" data-step="4" aria-selected="false">4. Verify</button>
+    </div>
+    <div class="step-nav-controls">
+      <button type="button" class="nav-btn" id="btn-prev">Prev</button>
+      <span class="step-counter" id="step-counter">1 / 4</span>
+      <button type="button" class="nav-btn is-accent" id="btn-next">Next</button>
+    </div>
+  </div>
+
+  <div class="diagram-surface">
+    <svg class="diagram-svg" viewBox="0 0 660 368" role="img" aria-label="DigiLocker 4-step OAuth 2.0 and federated document pull architecture">
+      <defs>
+        <marker id="lumi-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="lumi-caret-active" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <g class="arch-edge is-active" id="edge-1a">
+        <line class="edge-line" x1="416" y1="62" x2="384" y2="62" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <line class="edge-line" x1="276" y1="62" x2="244" y2="62" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret-active)"/>
+        <path class="edge-pulse" d="M 416 62 L 244 62" fill="none"/>
+        <rect class="edge-pill-bg" x="276" y="52" width="108" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="330" y="66" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">SSO Redirect</text>
+      </g>
+      <g class="arch-edge is-active" id="edge-1b">
+        <line class="edge-line" x1="128" y1="112" x2="128" y2="154" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <line class="edge-line" x1="128" y1="174" x2="128" y2="216" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret-active)"/>
+        <path class="edge-pulse" d="M 128 112 L 128 216" fill="none"/>
+        <rect class="edge-pill-bg" x="72" y="154" width="112" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="128" y="168" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">OTP + Consent</text>
+      </g>
+      <g class="arch-edge is-dimmed" id="edge-2">
+        <path class="edge-line" d="M 200 216 L 200 180 Q 200 164 216 164 L 270 164" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <path class="edge-line" d="M 390 164 L 444 164 Q 460 164 460 148 L 460 112" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/>
+        <path class="edge-pulse" d="M 200 216 L 200 180 Q 200 164 216 164 L 444 164 Q 460 164 460 148 L 460 112" fill="none"/>
+        <rect class="edge-pill-bg" x="270" y="154" width="120" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="330" y="168" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">OAuth 2.0 Token</text>
+      </g>
+      <g class="arch-edge is-dimmed" id="edge-3a">
+        <path class="edge-line" d="M 484 112 L 484 148 Q 484 164 468 164 L 390 164" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <path class="edge-line" d="M 270 164 L 216 164 Q 200 164 200 180 L 200 216" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/>
+        <path class="edge-pulse" d="M 484 112 L 484 148 Q 484 164 468 164 L 216 164 Q 200 164 200 180 L 200 216" fill="none"/>
+        <rect class="edge-pill-bg" x="270" y="154" width="120" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="330" y="168" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Bearer Token</text>
+      </g>
+      <g class="arch-edge is-dimmed" id="edge-3b">
+        <line class="edge-line" x1="244" y1="248" x2="276" y2="248" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <line class="edge-line" x1="384" y1="248" x2="416" y2="248" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/>
+        <path class="edge-pulse" d="M 244 248 L 416 248" fill="none"/>
+        <rect class="edge-pill-bg" x="276" y="238" width="108" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="330" y="252" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Document URI</text>
+      </g>
+      <g class="arch-edge is-dimmed" id="edge-4a">
+        <line class="edge-line" x1="416" y1="284" x2="384" y2="284" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <line class="edge-line" x1="276" y1="284" x2="244" y2="284" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/>
+        <path class="edge-pulse" d="M 416 284 L 244 284" fill="none"/>
+        <rect class="edge-pill-bg" x="276" y="274" width="108" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="330" y="288" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">PKI Signed</text>
+      </g>
+      <g class="arch-edge is-dimmed" id="edge-4b">
+        <path class="edge-line" d="M 200 216 L 200 180 Q 200 164 216 164 L 270 164" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/>
+        <path class="edge-line" d="M 390 164 L 444 164 Q 460 164 460 148 L 460 112" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/>
+        <path class="edge-pulse" d="M 200 216 L 200 180 Q 200 164 216 164 L 444 164 Q 460 164 460 148 L 460 112" fill="none"/>
+        <rect class="edge-pill-bg" x="270" y="154" width="120" height="20" rx="10" fill="var(--surface-dim)"/>
+        <text x="330" y="168" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Signed XML/PDF</text>
+      </g>
+
+      <g class="arch-node" data-node="citizen" tabindex="0" role="button">
+        <rect class="node-box" x="20" y="20" width="216" height="84" rx="40" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1.3"/>
+        <text x="128" y="60" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Citizen</text>
+        <text x="128" y="78" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">MeriPehchaan SSO</text>
+      </g>
+      <g class="arch-node" data-node="requester" tabindex="0" role="button">
+        <rect class="node-box" x="424" y="20" width="216" height="84" rx="40" fill="var(--surface-dim)" stroke="var(--stroke-default)" stroke-width="1.3"/>
+        <text x="532" y="60" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Requester</text>
+        <text x="532" y="78" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Bank / Hospital / Emp</text>
+      </g>
+      <g class="arch-node is-selected" data-node="digilocker_gateway" tabindex="0" role="button">
+        <rect class="node-box" x="20" y="224" width="216" height="84" rx="40" fill="var(--accent-container)" stroke="var(--primary)" stroke-width="1.5"/>
+        <text x="128" y="264" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">DigiLocker + API Setu</text>
+        <text x="128" y="282" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Consent &amp; URI Gateway</text>
+      </g>
+      <g class="arch-node is-dimmed" data-node="issuer_repo" tabindex="0" role="button">
+        <rect class="node-box" x="424" y="224" width="216" height="84" rx="40" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.3"/>
+        <text x="532" y="264" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Federated Issuer Repo</text>
+        <text x="532" y="282" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">UIDAI / CBSE / Univ</text>
+      </g>
+
+      <line x1="20" y1="332" x2="640" y2="332" stroke="var(--stroke-default)" stroke-width="1"/>
+      <rect x="20" y="344" width="20" height="12" rx="6" fill="var(--accent-container)" stroke="var(--primary)" stroke-width="1.2"/>
+      <text x="48" y="354" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Gateway Focal</text>
+      <rect x="180" y="344" width="20" height="12" rx="6" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1.2"/>
+      <text x="208" y="354" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Citizen Input</text>
+      <rect x="340" y="344" width="20" height="12" rx="6" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.2"/>
+      <text x="368" y="354" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Issuer Store</text>
+      <line x1="492" y1="350" x2="520" y2="350" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="0 4"/>
+      <text x="528" y="354" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Active Flow</text>
+    </svg>
+  </div>
+
+  <div class="detail-grid">
+    <section class="inspector-panel" aria-live="polite">
+      <div>
+        <p class="panel-eyebrow">Transaction Inspector</p>
+        <h3 class="panel-title" id="step-title"></h3>
+      </div>
+      <p class="panel-desc" id="step-desc"></p>
+      <div class="kv-list">
+        <div class="kv-row"><span class="kv-label">OAuth 2.0 State</span><span class="kv-value" id="kv-oauth"></span></div>
+        <div class="kv-row"><span class="kv-label">Unique Document URI</span><span class="kv-value" id="kv-uri"></span></div>
+        <div class="kv-row"><span class="kv-label">Trust Boundary</span><span class="kv-value" id="kv-trust"></span></div>
+      </div>
+    </section>
+
+    <section class="node-panel" aria-live="polite">
+      <div>
+        <p class="panel-eyebrow">Node Architecture (Click any node)</p>
+        <h3 class="panel-title" id="node-title"></h3>
+      </div>
+      <p class="panel-desc" id="node-role"></p>
+      <div class="protocol-row" id="node-protocols"></div>
+      <ul class="component-list" id="node-components"></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const STEPS = {
+  1: { title: '1. Consent Redirect & Auth', desc: 'Requester redirects Citizen to DigiLocker (MeriPehchaan SSO). Citizen verifies via OTP and explicitly approves sharing the requested document.', activeNodes: ['requester', 'citizen', 'digilocker_gateway'], activeEdges: ['edge-1a', 'edge-1b'], defaultNode: 'citizen', oauthState: 'AUTHORIZE_PENDING (MeriPehchaan SSO)', docUri: 'Pending explicit citizen consent', trustBoundary: 'Citizen authenticates only on DigiLocker domain (no credential sharing)' },
+  2: { title: '2. OAuth 2.0 Token Exchange', desc: 'DigiLocker returns a one-time Authorization Code to the Requester callback URL; Requester backend exchanges it at /oauth2/token for a scoped Access Token.', activeNodes: ['digilocker_gateway', 'requester'], activeEdges: ['edge-2'], defaultNode: 'digilocker_gateway', oauthState: 'TOKEN_ISSUED (Short-lived Bearer Token)', docUri: 'Scoped to consented document types only', trustBoundary: 'Back-channel exchange via Client Secret / PKCE over TLS 1.3' },
+  3: { title: '3. Federated Pull via Document URI', desc: 'Requester calls the Document API with the Access Token. API Setu resolves the Unique Document URI (IssuerID + DocumentType + DocumentID) and pulls the live record.', activeNodes: ['requester', 'digilocker_gateway', 'issuer_repo'], activeEdges: ['edge-3a', 'edge-3b'], defaultNode: 'issuer_repo', oauthState: 'TOKEN_VALIDATED (Federated Pull Active)', docUri: 'in.gov.cbse-HSCER-2026112804', trustBoundary: 'Zero central document storage; live pull from authoritative Issuer' },
+  4: { title: '4. Signed Delivery & Verification', desc: 'Issuer returns a PKI digitally signed XML/PDF. Requester validates the cryptographic signature to confirm authenticity and zero tampering.', activeNodes: ['issuer_repo', 'digilocker_gateway', 'requester'], activeEdges: ['edge-4a', 'edge-4b'], defaultNode: 'requester', oauthState: 'DELIVERED & VERIFIED (PKI Signature Valid)', docUri: 'in.gov.cbse-HSCER-2026112804 (Signed XML/PDF)', trustBoundary: 'End-to-end non-repudiation via Issuer X.509 certificate' }
+};
+const NODES = {
+  citizen: { title: 'Citizen — MeriPehchaan SSO', role: 'Authenticates via Aadhaar OTP or 6-digit PIN on DigiLocker own domain; grants or revokes explicit document consent.', protocols: ['MeriPehchaan SSO', 'Aadhaar OTP', 'Consent Artifact'], components: ['Domain-isolated login UI prevents credential phishing', 'Granular per-document consent & expiry controls', 'Real-time consent revocation dashboard'] },
+  requester: { title: 'Requester — Bank / Hospital / Employer', role: 'Initiates OAuth 2.0 redirect, exchanges Authorization Code for an Access Token, and verifies the Issuer digital signature.', protocols: ['OAuth 2.0 Client', 'PKCE / HMAC', 'X.509 Verify'], components: ['Registered callback URL & client credentials', 'Document API consumer with Bearer Token auth', 'Cryptographic XML/PDF signature verifier'] },
+  digilocker_gateway: { title: 'DigiLocker + API Setu Gateway', role: 'Central microservices and consent engine; validates OAuth 2.0 tokens, logs audit trails, and routes Document URI pulls.', protocols: ['OAuth 2.0', 'TLS 1.3', 'URI Resolver'], components: ['Consent artifact engine & immutable audit log', 'OAuth 2.0 token issuer & scope validator', 'API Setu federated routing proxy'] },
+  issuer_repo: { title: 'Federated Issuer Repository — UIDAI / CBSE / Univ', role: 'Stores original citizen records; responds to authenticated pull requests with PKI digitally signed XML/PDF documents.', protocols: ['API Setu Pull Spec', 'PKI XMLDSig', 'PDF Sign'], components: ['Authoritative source-of-truth citizen database', 'Standardized Pull URI endpoint for API Setu', 'Hardware Security Module (HSM) digital signer'] }
+};
+const state = { step: 1, selectedNode: 'digilocker_gateway' };
+function syncControlsFromState() {
+  document.querySelectorAll('.step-tabs [role="tab"]').forEach(tab => {
+    const active = Number(tab.dataset.step) === state.step;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.getElementById('step-counter').textContent = `${state.step} / 4`;
+  document.getElementById('btn-prev').disabled = state.step <= 1;
+  document.getElementById('btn-next').disabled = state.step >= 4;
+}
+function updateViz() {
+  const s = STEPS[state.step], n = NODES[state.selectedNode];
+  document.querySelectorAll('.arch-edge').forEach(e => {
+    const active = s.activeEdges.includes(e.id);
+    e.classList.toggle('is-active', active);
+    e.classList.toggle('is-dimmed', !active);
+    e.querySelectorAll('.edge-line[marker-end]').forEach(l => l.setAttribute('marker-end', active ? 'url(#lumi-caret-active)' : 'url(#lumi-caret)'));
+  });
+  document.querySelectorAll('.arch-node').forEach(el => {
+    const id = el.dataset.node;
+    el.classList.toggle('is-dimmed', !s.activeNodes.includes(id) && id !== state.selectedNode);
+    el.classList.toggle('is-selected', id === state.selectedNode);
+  });
+  document.getElementById('step-title').textContent = s.title;
+  document.getElementById('step-desc').textContent = s.desc;
+  document.getElementById('kv-oauth').textContent = s.oauthState;
+  document.getElementById('kv-uri').textContent = s.docUri;
+  document.getElementById('kv-trust').textContent = s.trustBoundary;
+  document.getElementById('node-title').textContent = n.title;
+  document.getElementById('node-role').textContent = n.role;
+  document.getElementById('node-protocols').replaceChildren(...n.protocols.map(p => { const sp = document.createElement('span'); sp.className = 'protocol-tag'; sp.textContent = p; return sp; }));
+  document.getElementById('node-components').replaceChildren(...n.components.map(c => { const li = document.createElement('li'); li.textContent = c; return li; }));
+}
+function setStep(next) { state.step = Math.max(1, Math.min(4, Number(next))); state.selectedNode = STEPS[state.step].defaultNode; syncControlsFromState(); updateViz(); }
+document.querySelectorAll('.step-tabs [role="tab"]').forEach(t => t.addEventListener('click', () => setStep(t.dataset.step)));
+document.getElementById('btn-prev').addEventListener('click', () => { if (state.step > 1) setStep(state.step - 1); });
+document.getElementById('btn-next').addEventListener('click', () => { if (state.step < 4) setStep(state.step + 1); });
+document.querySelectorAll('.arch-node').forEach(el => el.addEventListener('click', () => { state.selectedNode = el.dataset.node; updateViz(); }));
+syncControlsFromState();
+updateViz();
+</script>
+</body>
+</html>
