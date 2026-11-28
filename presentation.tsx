@@ -4,6 +4,7 @@ import lifecycleHtml from './vc-lifecycle-widget.html';
 import vcToVpHtml from './vc-to-vp-widget.html';
 import injiArchHtml from './inji-arch-widget.html';
 import twoDidsHtml from './two-dids-widget.html';
+import hospitalAiVcHtml from './hospital-ai-vc-widget.html';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1650,7 +1651,7 @@ function Slide13({ goToSlide }) {
 }
 
 // ============================================================================
-// SLIDE REGISTRY (18 SLIDES)
+// SLIDE REGISTRY (19 SLIDES)
 // ============================================================================
 function SlideLifecycle() {
   return (
@@ -1862,6 +1863,26 @@ function SlideAdaptation() {
   );
 }
 
+function SlideHospitalAI() {
+  return (
+    <div className="h-full flex flex-col justify-center">
+      <SlideHeader
+        badge="Architecture · AI &amp; Crypto"
+        headline="Hospital Ecosystem: Where AI Shines vs. Deterministic Cryptography"
+        subline="AI handles messy clinical extraction, privacy guidance, and drift monitoring—while signing, blinding, and verification stay 100% deterministic."
+        accent="coral"
+      />
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <iframe
+          srcDoc={hospitalAiVcHtml}
+          title="Hospital Ecosystem: AI vs. Deterministic Cryptography"
+          style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
+        />
+      </div>
+    </div>
+  );
+}
+
 const SLIDES = [
   { id: 1, badge: 'Overview', title: 'Verifiable Credentials in Healthcare', accent: 'blue', Component: Slide1 },
   { id: 2, badge: 'Foundations', title: 'Why Verifiable Credentials?', accent: 'blue', Component: Slide2 },
@@ -1879,8 +1900,9 @@ const SLIDES = [
   { id: 14, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
   { id: 15, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
   { id: 16, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
-  { id: 17, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 18, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 17, badge: 'Architecture · AI & Crypto', title: 'Hospital Ecosystem: AI vs. Deterministic Crypto', accent: 'coral', Component: SlideHospitalAI },
+  { id: 18, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
+  { id: 19, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
 ];
 
 // ============================================================================

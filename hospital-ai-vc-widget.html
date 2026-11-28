@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Ecosystem: AI vs. Deterministic Cryptography</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+  :root {
+    color-scheme: light;
+    --ff-sans: 'Google Sans Flex', 'Segoe UI', system-ui, sans-serif;
+    --ff-mono: 'Google Sans Code', ui-monospace, monospace;
+    --surface: #fdfcfc;
+    --surface-dim: #f2f0f0;
+    --surface-bright: #ffffff;
+    --on-surface: #0f172a;
+    --on-surface-variant: rgba(15, 23, 42, 0.65);
+    --primary: #ea580c;
+    --accent-container: #ffedd5;
+    --chart-3: #059669;
+    --chart-9: #7c3aed;
+    --outline: #94a3b8;
+    --stroke-default: #e2e8f0;
+    --r-container: 24px;
+    --r-l: 18px;
+    --r-full: 999px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 6px 8px;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--ff-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .widget-container {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .domain-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .seg-group {
+    display: flex; flex-wrap: wrap; background: var(--surface-dim);
+    padding: 3px; border-radius: var(--r-full); gap: 3px;
+  }
+  .seg-btn {
+    padding: 6px 14px; border: 1px solid transparent; border-radius: var(--r-full);
+    background: transparent; font-family: var(--ff-sans); font-size: 13px; font-weight: 500;
+    cursor: pointer; color: var(--on-surface-variant);
+  }
+  .seg-btn.is-active {
+    background: var(--surface-bright); color: var(--on-surface);
+    border-color: var(--stroke-default); font-weight: 600;
+  }
+  .domain-hint { font-size: 12.5px; color: var(--on-surface-variant); }
+  .diagram-shell {
+    background: var(--surface-bright);
+    border: 1px solid var(--stroke-default);
+    border-radius: var(--r-container);
+    padding: 10px;
+  }
+  .diagram-svg { width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; user-select: none; }
+  .diagram-svg text { stroke: none; paint-order: fill; }
+  .zone-node { cursor: pointer; outline: none; }
+  .zone-node > .zone-card {
+    fill: var(--surface); stroke: var(--stroke-default); stroke-width: 1.3;
+    transition: fill 220ms ease, stroke 220ms ease, stroke-width 220ms ease;
+  }
+  .zone-node:hover > .zone-card { fill: var(--surface-dim); stroke: var(--outline); }
+  .zone-node.is-selected > .zone-card { fill: var(--accent-container); stroke: var(--primary); stroke-width: 1.8; }
+  .edge-path {
+    fill: none; stroke: var(--on-surface); stroke-width: 1.3; stroke-dasharray: 0 4;
+    stroke-opacity: 0.35; transition: stroke 220ms ease, stroke-opacity 220ms ease; pointer-events: none;
+  }
+  .edge-path.is-active { stroke: var(--primary); stroke-opacity: 1; stroke-width: 1.7; }
+  .edge-pill-rect { fill: var(--surface-dim); transition: fill 220ms ease; pointer-events: none; }
+  .edge-pill-rect.is-active { fill: var(--accent-container); }
+  .inspector-panel {
+    background: var(--surface-bright);
+    border: 1px solid var(--stroke-default);
+    border-radius: var(--r-container);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .inspector-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .inspector-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--on-surface); }
+  .inspector-domain-tag {
+    font-family: var(--ff-mono); font-size: 11.5px; color: var(--on-surface-variant);
+    background: var(--surface-dim); padding: 3px 10px; border-radius: var(--r-full);
+    border: 1px solid var(--stroke-default);
+  }
+  .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-col {
+    background: var(--surface-dim); border: 1px solid var(--stroke-default);
+    border-radius: var(--r-l); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .col-heading { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; }
+  .role-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+  .role-dot--ai { background: var(--chart-9); }
+  .role-dot--crypto { background: var(--chart-3); }
+  .compare-list { margin: 0; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.38; }
+  .example-box {
+    background: var(--surface-dim); border: 1px solid var(--stroke-default);
+    border-radius: var(--r-l); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .example-eyebrow { font-family: var(--ff-mono); font-size: 11.5px; font-weight: 600; color: var(--primary); margin: 0; }
+  .example-text { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--on-surface); }
+  .example-flow { margin: 2px 0 0; font-size: 11.5px; color: var(--on-surface-variant); }
+  @media (min-width: 820px) {
+    .widget-container { display: grid; grid-template-columns: 0.98fr 1.02fr; gap: 10px; align-items: start; }
+    .domain-bar { grid-column: 1 / -1; }
+    .diagram-shell { grid-column: 1; }
+    .diagram-svg { max-width: 100%; max-height: 390px; }
+    .inspector-panel { grid-column: 2; padding: 12px 14px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="widget-container">
+  <div class="domain-bar">
+    <div class="seg-group" role="tablist" aria-label="Hospital Domain">
+      <button type="button" class="seg-btn is-active" role="tab" data-domain="patients" aria-selected="true">Patient Care</button>
+      <button type="button" class="seg-btn" role="tab" data-domain="staff" aria-selected="false">Staff Credentialing</button>
+      <button type="button" class="seg-btn" role="tab" data-domain="vendors_ai" aria-selected="false">Vendors &amp; AI Agents</button>
+    </div>
+    <span class="domain-hint">Click any lifecycle zone to inspect AI vs. Deterministic Crypto</span>
+  </div>
+
+  <div class="diagram-shell">
+    <svg class="diagram-svg" viewBox="0 0 680 340" role="img" aria-label="Hospital ecosystem architecture diagram">
+      <defs>
+        <marker id="lumi-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="lumi-caret-active" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <path class="edge-path is-active" data-from="pre_issuance" data-to="wallet_ux" d="M 304 76 L 322 76" fill="none" />
+      <path class="edge-path is-active" data-from="pre_issuance" data-to="wallet_ux" d="M 358 76 L 376 76" marker-end="url(#lumi-caret-active)" fill="none" />
+      <path class="edge-path" data-from="wallet_ux" data-to="verify_ops" d="M 522 140 L 522 162" fill="none" />
+      <path class="edge-path" data-from="wallet_ux" data-to="verify_ops" d="M 522 182 L 522 204" marker-end="url(#lumi-caret)" fill="none" />
+      <path class="edge-path" data-from="verify_ops" data-to="continuous_gov" d="M 376 268 L 360 268" fill="none" />
+      <path class="edge-path" data-from="verify_ops" data-to="continuous_gov" d="M 320 268 L 304 268" marker-end="url(#lumi-caret)" fill="none" />
+      <path class="edge-path is-active" data-from="continuous_gov" data-to="pre_issuance" d="M 158 204 L 158 182" fill="none" />
+      <path class="edge-path is-active" data-from="continuous_gov" data-to="pre_issuance" d="M 158 162 L 158 140" marker-end="url(#lumi-caret-active)" fill="none" />
+
+      <g class="edge-pill" data-from="pre_issuance" data-to="wallet_ux"><rect class="edge-pill-rect is-active" x="322" y="66" width="36" height="20" rx="10"/><text x="340" y="80" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">VC</text></g>
+      <g class="edge-pill" data-from="wallet_ux" data-to="verify_ops"><rect class="edge-pill-rect" x="504" y="162" width="36" height="20" rx="10"/><text x="522" y="176" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">VP</text></g>
+      <g class="edge-pill" data-from="verify_ops" data-to="continuous_gov"><rect class="edge-pill-rect" x="320" y="258" width="40" height="20" rx="10"/><text x="340" y="272" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Log</text></g>
+      <g class="edge-pill" data-from="continuous_gov" data-to="pre_issuance"><rect class="edge-pill-rect is-active" x="126" y="162" width="64" height="20" rx="10"/><text x="158" y="176" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Status</text></g>
+
+      <g class="zone-node is-selected" data-zone="pre_issuance" role="button" tabindex="0" transform="translate(20, 20)">
+        <rect class="zone-card" x="0" y="0" width="276" height="112" rx="36"/>
+        <text x="138" y="34" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">1. Pre-Issuance &amp; Ingestion</text>
+        <text x="138" y="54" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Extract claims &amp; sign VCs</text>
+        <rect x="32" y="72" width="96" height="24" rx="12" fill="var(--chart-9)" fill-opacity="0.16" stroke="var(--chart-9)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="80" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">AI Layer</text>
+        <rect x="136" y="72" width="108" height="24" rx="12" fill="var(--chart-3)" fill-opacity="0.16" stroke="var(--chart-3)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="190" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">Crypto Gate</text>
+      </g>
+      <g class="zone-node" data-zone="wallet_ux" role="button" tabindex="0" transform="translate(384, 20)">
+        <rect class="zone-card" x="0" y="0" width="276" height="112" rx="36"/>
+        <text x="138" y="34" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">2. Wallet &amp; Consent Layer</text>
+        <text x="138" y="54" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Privacy copilot &amp; blinding</text>
+        <rect x="32" y="72" width="96" height="24" rx="12" fill="var(--chart-9)" fill-opacity="0.16" stroke="var(--chart-9)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="80" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">AI Layer</text>
+        <rect x="136" y="72" width="108" height="24" rx="12" fill="var(--chart-3)" fill-opacity="0.16" stroke="var(--chart-3)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="190" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">Crypto Gate</text>
+      </g>
+      <g class="zone-node" data-zone="verify_ops" role="button" tabindex="0" transform="translate(384, 212)">
+        <rect class="zone-card" x="0" y="0" width="276" height="112" rx="36"/>
+        <text x="138" y="34" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">3. Verification &amp; Operations</text>
+        <text x="138" y="54" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Zero-AI verify &amp; triage</text>
+        <rect x="32" y="72" width="96" height="24" rx="12" fill="var(--chart-9)" fill-opacity="0.16" stroke="var(--chart-9)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="80" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">AI Layer</text>
+        <rect x="136" y="72" width="108" height="24" rx="12" fill="var(--chart-3)" fill-opacity="0.16" stroke="var(--chart-3)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="190" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">Crypto Gate</text>
+      </g>
+      <g class="zone-node" data-zone="continuous_gov" role="button" tabindex="0" transform="translate(20, 212)">
+        <rect class="zone-card" x="0" y="0" width="276" height="112" rx="36"/>
+        <text x="138" y="34" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">4. Continuous Governance</text>
+        <text x="138" y="54" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Monitor drift &amp; revoke</text>
+        <rect x="32" y="72" width="96" height="24" rx="12" fill="var(--chart-9)" fill-opacity="0.16" stroke="var(--chart-9)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="80" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">AI Layer</text>
+        <rect x="136" y="72" width="108" height="24" rx="12" fill="var(--chart-3)" fill-opacity="0.16" stroke="var(--chart-3)" stroke-opacity="0.65" stroke-width="1"/>
+        <text x="190" y="88" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">Crypto Gate</text>
+      </g>
+    </svg>
+  </div>
+
+  <section class="inspector-panel" aria-live="polite">
+    <div class="inspector-header">
+      <h2 class="inspector-title" id="inspector-title">1. Pre-Issuance &amp; Ingestion</h2>
+      <span class="inspector-domain-tag" id="inspector-domain-tag">Patient Records &amp; Access</span>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-col">
+        <h3 class="col-heading"><span class="role-dot role-dot--ai"></span>Where AI Shines</h3>
+        <ul class="compare-list" id="ai-list"></ul>
+      </div>
+      <div class="compare-col">
+        <h3 class="col-heading"><span class="role-dot role-dot--crypto"></span>What Stays Deterministic</h3>
+        <ul class="compare-list" id="crypto-list"></ul>
+      </div>
+    </div>
+    <div class="example-box">
+      <p class="example-eyebrow" id="example-eyebrow">Hospital Example — Patient Care</p>
+      <p class="example-text" id="example-text"></p>
+      <p class="example-flow" id="example-flow"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+const ZONES = {
+  pre_issuance: {
+    title: '1. Pre-Issuance & Ingestion',
+    aiShines: ['Extracts structured claims from unstructured PDFs, paper forms, and legacy EHR notes', 'Maps clinical fields to standard W3C / FHIR verifiable schemas', 'Flags low-confidence extractions for clinician sign-off'],
+    cryptoBoundary: ['Signs individual claims for selective disclosure', 'Binds credential cryptographically to Holder DID', 'Stamps authoritative Hospital did:web issuer signature'],
+    examples: {
+      patients: 'AI parses a discharge summary PDF and lab results into structured FHIR claims; the hospital HSM signs each claim individually and binds the portable health VC to the patient\'s wallet DID.',
+      staff: 'AI extracts medical council license numbers and board certification dates from scanned onboarding packets; credentialing systems sign the role-based staff VC under the hospital did:web.',
+      vendors_ai: 'AI ingests SOC 2 reports, BAA terms, and model cards from third-party vendors; the security office signs a scoped authorization VC bound to the vendor or autonomous AI agent DID.'
+    }
+  },
+  wallet_ux: {
+    title: '2. Wallet & Consent Layer',
+    aiShines: ['Plain-language privacy copilot explains what is being requested', 'Flags over-collection requests beyond clinical necessity', 'Recommends minimal selective disclosure before sharing'],
+    cryptoBoundary: ['Blinds hidden claims so verifiers cannot infer omitted fields', 'Signs Verifier nonce with Holder private key', 'Assembles the final Verifiable Presentation deterministically'],
+    examples: {
+      patients: 'When an outpatient clinic requests records, the wallet AI warns against sharing full psychiatric notes and recommends disclosing only active allergies and recent labs; the wallet blinds all other claims and signs the nonce.',
+      staff: 'When a clinician logs into a partner telehealth portal, the wallet AI summarizes required privileges; the hardware enclave signs the challenge nonce and reveals only active specialty and license status.',
+      vendors_ai: 'Before an autonomous triage agent queries an imaging API, its policy copilot checks least-privilege scope; the agent\'s key store deterministically signs the API nonce and presents only its active read-only claim.'
+    }
+  },
+  verify_ops: {
+    title: '3. Verification & Operations',
+    aiShines: ['Post-verification triage, automated intake, and referral routing', 'Legacy-document anomaly detection during initial onboarding', 'Accelerates downstream clinical and administrative workflows'],
+    cryptoBoundary: ['Zero AI in DID resolution or trust-registry lookups', 'Deterministic inner and outer cryptographic signature checks', 'Strict mathematical Holder Binding and nonce validation'],
+    examples: {
+      patients: 'The clinic gateway verifies the hospital did:web signature and patient Holder Binding with zero AI; once cryptographically valid, AI routes the intake form and pre-populates referral paperwork.',
+      staff: 'Badge readers and EHR gateways deterministically verify clinician signatures and role claims; post-verification AI automates shift handoff routing and OR scheduling.',
+      vendors_ai: 'API gateways enforce deterministic signature and scope checks on every AI agent call; verified telemetry feeds into AI-assisted operational routing and anomaly triage.'
+    }
+  },
+  continuous_gov: {
+    title: '4. Continuous Governance',
+    aiShines: ['Real-time monitoring of license expirations, sanctions, and exclusions', 'Detects amended lab results and compliance drift automatically', 'Triggers revocation workflows when risk thresholds are crossed'],
+    cryptoBoundary: ['Deterministic updates to the signed Revocation / Status List', 'Cryptographically verifiable status bit flips without AI discretion', 'Immutable audit trail of every credential state transition'],
+    examples: {
+      patients: 'AI detects an amended pathology lab result in the EHR and triggers a credential refresh; the issuer deterministically flips the old VC\'s revocation bit on the signed Status List.',
+      staff: 'AI continuously monitors medical council disciplinary feeds and HR offboarding events; upon sanction or departure, the system deterministically updates the signed Revocation List to block access immediately.',
+      vendors_ai: 'AI audits autonomous agent behavior and vendor compliance drift in real time; if an agent exceeds clinical safety bounds, deterministic revocation immediately invalidates its authorization VC.'
+    }
+  }
+};
+const DOMAINS = {
+  patients: { label: 'Patient Care', fullTitle: 'Patient Records & Access', flow: 'End-to-end flow: Lab/discharge PDFs → portable selective-disclosure health VCs → instant clinic intake without sharing full medical history.' },
+  staff: { label: 'Staff Credentialing', fullTitle: 'Clinician & Staff Credentialing', flow: 'End-to-end flow: Medical licenses & board certs → role-based hospital access VCs → continuous license/sanction monitoring and instant offboarding revocation.' },
+  vendors_ai: { label: 'Vendors & AI Agents', fullTitle: 'Vendors & AI Agents', flow: 'End-to-end flow: Third-party compliance docs → scoped authorization VCs for external vendors or autonomous hospital AI agents → real-time access auditing.' }
+};
+const state = { domain: 'patients', zone: 'pre_issuance' };
+function renderList(elId, items) {
+  document.getElementById(elId).replaceChildren(...items.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+}
+function syncControlsFromState() {
+  document.querySelectorAll('[data-domain]').forEach(btn => {
+    const active = btn.dataset.domain === state.domain;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('.zone-node').forEach(node => {
+    node.classList.toggle('is-selected', node.dataset.zone === state.zone);
+  });
+}
+function updateViz() {
+  const z = ZONES[state.zone], d = DOMAINS[state.domain];
+  document.querySelectorAll('.edge-path').forEach(p => {
+    const conn = p.dataset.from === state.zone || p.dataset.to === state.zone;
+    p.classList.toggle('is-active', conn);
+    if (p.hasAttribute('marker-end')) p.setAttribute('marker-end', conn ? 'url(#lumi-caret-active)' : 'url(#lumi-caret)');
+  });
+  document.querySelectorAll('.edge-pill-rect').forEach(r => {
+    const g = r.parentElement;
+    r.classList.toggle('is-active', g.dataset.from === state.zone || g.dataset.to === state.zone);
+  });
+  document.getElementById('inspector-title').textContent = z.title;
+  document.getElementById('inspector-domain-tag').textContent = d.fullTitle;
+  renderList('ai-list', z.aiShines);
+  renderList('crypto-list', z.cryptoBoundary);
+  document.getElementById('example-eyebrow').textContent = `Hospital Example — ${d.label}`;
+  document.getElementById('example-text').textContent = z.examples[state.domain];
+  document.getElementById('example-flow').textContent = d.flow;
+}
+document.querySelectorAll('[data-domain]').forEach(tab => tab.addEventListener('click', () => { state.domain = tab.dataset.domain; syncControlsFromState(); updateViz(); }));
+document.querySelectorAll('.zone-node').forEach(node => node.addEventListener('click', () => { state.zone = node.dataset.zone; syncControlsFromState(); updateViz(); }));
+syncControlsFromState();
+updateViz();
+</script>
+</body>
+</html>
