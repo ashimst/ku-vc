@@ -1577,75 +1577,135 @@ function Slide12() {
 // SLIDE 13: SUMMARY & DISCUSSION ("Summary")
 // ============================================================================
 function Slide13({ goToSlide }) {
-  const answers = [
+  const [audience, setAudience] = useState('employer');
+  const isEmployer = audience === 'employer';
+
+  const pipeline = [
     {
-      q: '01',
-      label: 'Inji & DigiLocker',
-      text: 'MOSIP Inji is an open-source, offline-ready VC toolkit; DigiLocker is India’s centralized API gateway connecting citizens to official issuers.',
+      step: '01 · Issue',
+      actor: 'Accredited Clinic + Inji Certify',
+      detail: 'Clinic runs pre-departure exam; Inji Certify binds worker did:key, signs W3C Medical Fitness VC (Ed25519), and registers StatusList2021.',
       accent: 'emerald',
-      target: 5,
     },
     {
-      q: '02',
-      label: 'Inji vs. DigiLocker',
-      text: 'Inji puts tamper-proof, selective-disclosure VCs directly in the user’s wallet or printed QR—ideal for offline and cross-border checks.',
-      accent: 'violet',
-      target: 8,
+      step: '02 · Hold',
+      actor: 'Inji Wallet + PixelPass QR',
+      detail: 'Worker saves VC in Inji Wallet (or carries a printed PixelPass CBOR QR card—works with zero smartphone or international roaming).',
+      accent: 'blue',
     },
     {
-      q: '03',
-      label: 'Health Sector Work',
-      text: 'High-value opportunities in Nepal include HIB insurance cards, migrant worker medical certificates, portable patient summaries, and clinician licenses.',
-      accent: 'coral',
-      target: 9,
-    },
-    {
-      q: '04',
-      label: 'KU Research',
-      text: 'KU can lead research in FHIR-in-VCs, offline revocation, SD-JWT privacy, low-literacy usability, and on-device biometric anti-fraud.',
+      step: '03 · Present',
+      actor: 'OpenID4VP / Tuvali BLE',
+      detail: 'Selective disclosure shares only the claims needed for each verifier—never exposing full clinical notes to employers or borders.',
       accent: 'indigo',
-      target: 10,
     },
     {
-      q: '05',
-      label: 'Adaptation & AI Boundary',
-      text: 'Wrap existing EHR/SIS databases with 4 thin seams without rip-and-replace; use AI for ingestion & triage while keeping signing & verification 100% deterministic.',
+      step: '04 · Verify',
+      actor: 'Inji Verify + did:web',
+      detail: 'Destination desk checks clinic accreditation, Ed25519 proof, holder binding, and revocation status online or offline via cached did:web keys.',
       accent: 'coral',
-      target: 11,
     },
   ];
+
+  const disclosed = isEmployer
+    ? [
+        { k: 'Worker Name', v: 'Ramesh Gurung' },
+        { k: 'Passport / National ID', v: 'Verified (Holder Bound)' },
+        { k: 'Accredited Clinic', v: 'Dhulikhel Medical Center (Gov Approved)' },
+        { k: 'Fitness Status', v: 'FIT FOR OVERSEAS EMPLOYMENT' },
+        { k: 'Valid Until', v: '2027-05-28 · StatusList2021 Active' },
+      ]
+    : [
+        { k: 'Worker Name', v: 'Ramesh Gurung' },
+        { k: 'Blood Group', v: 'O Positive (O+)' },
+        { k: 'Allergies', v: 'Penicillin' },
+        { k: 'Immunizations', v: 'MMR, Hep-B, Meningococcal (Verified)' },
+        { k: 'TB / Chest X-Ray Screening', v: 'Clear · 2026-11-20' },
+      ];
 
   return (
     <div className="h-full flex flex-col">
       <SlideHeader
-        badge="Summary · Ready for Discussion"
-        headline="Key Takeaways &amp; Architecture Summary"
-        subline="Click any takeaway to jump straight back to its detailed slide during Q&A."
-        accent="blue"
+        badge="Closing Case · MOSIP Inji in Action"
+        headline="Migrant Worker Pre-Departure Health VC on MOSIP Inji"
+        subline="End-to-end verifiable fitness &amp; clinical portability for Nepali migrant workers—tamper-proof, privacy-preserving, and offline-ready."
+        accent="emerald"
       />
 
-      <div className="flex-1 flex flex-col justify-center gap-3">
-        {answers.map((a, idx) => {
-          const p = ACCENTS[a.accent];
-          return (
-            <motion.button
-              key={a.q}
-              {...cardSpring(idx * 0.05)}
-              whileHover={{ x: 4 }}
-              onClick={() => goToSlide(a.target)}
-              className="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 shadow-sm px-5 py-3.5 text-left flex items-center gap-4 transition-all cursor-pointer group"
-            >
-              <span className={`px-3 py-1 rounded-full text-xs font-mono font-extrabold border shrink-0 ${p.pill}`}>
-                {a.q}
-              </span>
-              <div className="flex-1 min-w-0">
-                <span className="font-extrabold text-slate-900 mr-2">{a.label}:</span>
-                <span className="text-sm sm:text-base text-slate-700">{a.text}</span>
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Left: 4-Stage MOSIP Inji Migrant Worker Pipeline */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {pipeline.map((item) => {
+            const p = ACCENTS[item.accent] || ACCENTS.emerald;
+            return (
+              <div
+                key={item.step}
+                className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className={`text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${p.pill}`}>
+                      {item.step}
+                    </span>
+                  </div>
+                  <div className="text-sm font-extrabold text-slate-900 mb-1">{item.actor}</div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.detail}</p>
+                </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0" />
-            </motion.button>
-          );
-        })}
+            );
+          })}
+        </div>
+
+        {/* Right: Interactive Selective Disclosure Preview */}
+        <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-mono font-bold uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                Selective VP View
+              </span>
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                <button
+                  onClick={() => setAudience('employer')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                    isEmployer ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Employer / Border
+                </button>
+                <button
+                  onClick={() => setAudience('hospital')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                    !isEmployer ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Destination Clinic
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {disclosed.map((row) => (
+                <div
+                  key={row.k}
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"
+                >
+                  <span className="text-xs font-semibold text-slate-500">{row.k}</span>
+                  <span className="text-xs font-mono font-bold text-slate-900 text-right">{row.v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+            <span>{isEmployer ? 'Clinical notes & blood group hidden' : 'Verified via cached did:web offline'}</span>
+            <button
+              onClick={() => goToSlide(6)}
+              className="text-emerald-700 font-bold hover:underline cursor-pointer"
+            >
+              View Inji Arch →
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1868,15 +1928,15 @@ function SlideHospitalAI() {
   return (
     <div className="h-full flex flex-col justify-center">
       <SlideHeader
-        badge="Architecture · AI &amp; Crypto"
-        headline="Hospital Ecosystem: Where AI Shines vs. Deterministic Cryptography"
-        subline="AI handles messy clinical extraction, privacy guidance, and drift monitoring—while signing, blinding, and verification stay 100% deterministic."
+        badge="Architecture · AI + MOSIP Inji"
+        headline="Hospital Ecosystem: AI Workflows + MOSIP Inji"
+        subline="AI handles messy clinical extraction, privacy guidance, and drift monitoring—while MOSIP Inji handles issuance, wallet consent, verification, and revocation."
         accent="coral"
       />
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <iframe
           srcDoc={hospitalAiVcHtml}
-          title="Hospital Ecosystem: AI vs. Deterministic Cryptography"
+          title="Hospital Ecosystem: AI + MOSIP Inji"
           style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
         />
       </div>
@@ -1917,9 +1977,9 @@ const SLIDES = [
   { id: 10, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
   { id: 11, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
   { id: 12, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
-  { id: 13, badge: 'Architecture · AI & Crypto', title: 'Hospital Ecosystem: AI vs. Deterministic Crypto', accent: 'coral', Component: SlideHospitalAI },
+  { id: 13, badge: 'Architecture · AI + Inji', title: 'Hospital Ecosystem: AI + MOSIP Inji', accent: 'coral', Component: SlideHospitalAI },
   { id: 14, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 15, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 15, badge: 'Closing Case · Inji', title: 'Migrant Worker Health VC on MOSIP Inji', accent: 'emerald', Component: Slide13 },
 ];
 
 // ============================================================================
