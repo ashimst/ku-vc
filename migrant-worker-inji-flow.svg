@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 2 1.5 L 8 5 L 2 8.5" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 2 1.5 L 8 5 L 2 8.5" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 2 1.5 L 8 5 L 2 8.5" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 2 1.5 L 8 5 L 2 8.5" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1120" height="620" rx="28" fill="#fdfcfc" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="36" y="24" width="290" height="28" rx="14" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="181" y="43" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#065f46">MIGRANT WORKER CASE · MOSIP INJI</text>
+  <text x="36" y="82" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="25" font-weight="700" fill="#0f172a">Pre-Departure Health VC: Issuance &amp; Selective Verification</text>
+  <text x="36" y="106" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#475569">One clinic-issued VC serves Employer/Border (FIT only) and Destination Hospital (Clinical claims)—online or offline</text>
+
+  <!-- Inner Stage Card -->
+  <rect x="36" y="126" width="1048" height="414" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- EDGES -->
+  <!-- 1. Accredited Clinic -> Inji Certify -->
+  <line x1="280" y1="199" x2="372" y2="199" stroke="#64748b" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#arrow-gray)"/>
+  <rect x="284" y="166" width="88" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="328" y="181" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#334155">1. Exam + AI</text>
+
+  <!-- Certify -> did:web -->
+  <line x1="650" y1="199" x2="802" y2="199" stroke="#059669" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#arrow-emerald)"/>
+  <rect x="662" y="166" width="134" height="22" rx="11" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="729" y="181" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#065f46">PubKey + StatusList</text>
+
+  <!-- 2. Inji Certify + Mimoto -> Migrant Worker -->
+  <path d="M 420 248 L 420 310 L 190 310 L 190 374" fill="none" stroke="#059669" stroke-width="2.4" stroke-dasharray="4 4" marker-end="url(#arrow-emerald)"/>
+  <rect x="218" y="298" width="156" height="24" rx="12" fill="#d1fae5" stroke="#34d399" stroke-width="1.2"/>
+  <text x="296" y="314" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" fill="#065f46">2. Issue Fitness VC</text>
+
+  <!-- did:web -> Inji Verify (Keys & Revocation Cache) -->
+  <path d="M 850 248 L 850 310 L 590 310 L 590 374" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#arrow-gray)"/>
+  <rect x="628" y="298" width="144" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="700" y="314" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#334155">did:web Keys + Status</text>
+
+  <!-- 3. Migrant Worker -> Inji Verify (VP or Offline QR/BLE) -->
+  <line x1="320" y1="439" x2="422" y2="439" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="3 5" marker-end="url(#arrow-blue)"/>
+  <rect x="326" y="405" width="96" height="22" rx="11" fill="#dcf1ff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="374" y="420" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#1e40af">3. VP / QR</text>
+
+  <!-- 4a. Inji Verify -> Employer / Border (FIT Only) -->
+  <path d="M 670 412 L 716 412 Q 730 412 730 398 L 730 382 L 782 382" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="3 5" marker-end="url(#arrow-orange)"/>
+  <rect x="684" y="352" width="84" height="22" rx="11" fill="#ffedd5" stroke="#fdba74" stroke-width="1"/>
+  <text x="726" y="367" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#9a3412">FIT Only</text>
+
+  <!-- 4b. Inji Verify -> Destination Clinic (Clinical VP) -->
+  <path d="M 670 466 L 782 466" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="3 5" marker-end="url(#arrow-emerald)"/>
+  <rect x="682" y="476" width="90" height="22" rx="11" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="727" y="491" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#065f46">Clinical VP</text>
+
+  <!-- NODES -->
+  <!-- Accredited Clinic + AI -->
+  <rect x="60" y="152" width="220" height="96" rx="40" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="170" y="190" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700" fill="#7c2d12">Accredited Clinic</text>
+  <text x="170" y="213" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-style="italic" fill="#c2410c">Pre-Departure Exam + AI</text>
+  <text x="170" y="233" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#9a3412">Lab &amp; X-Ray PDF → FHIR Claims</text>
+
+  <!-- Inji Certify + Mimoto -->
+  <rect x="380" y="152" width="270" height="96" rx="40" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="515" y="190" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700" fill="#064e3b">Inji Certify + Mimoto</text>
+  <text x="515" y="213" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-style="italic" fill="#047857">eSignet Auth · OpenID4VCI</text>
+  <text x="515" y="233" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#065f46">Signs Ed25519 VC · StatusList2021</text>
+
+  <!-- did:web Registry -->
+  <rect x="810" y="152" width="250" height="96" rx="40" fill="#f2f0f0" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="935" y="190" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700" fill="#0f172a">did:web Trust Registry</text>
+  <text x="935" y="213" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-style="italic" fill="#475569">/.well-known/did.json</text>
+  <text x="935" y="233" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#64748b">Gov-Approved Clinic Keys</text>
+
+  <!-- Migrant Worker (Holder) -->
+  <rect x="60" y="382" width="260" height="114" rx="40" fill="#dcf1ff" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="190" y="422" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17.5" font-weight="700" fill="#1e3a8a">Migrant Worker</text>
+  <text x="190" y="445" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-style="italic" fill="#1d4ed8">Inji Wallet / PixelPass QR</text>
+  <text x="190" y="466" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#1e40af">Selective Disclosure · Works Offline</text>
+  <text x="190" y="483" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#1e40af">(Zero International Roaming Needed)</text>
+
+  <!-- Inji Verify -->
+  <rect x="430" y="382" width="240" height="114" rx="40" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <text x="550" y="422" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="18" font-weight="700" fill="#064e3b">Inji Verify</text>
+  <text x="550" y="445" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-style="italic" fill="#047857">OpenID4VP &amp; QR / BLE</text>
+  <text x="550" y="466" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#065f46">Checks Clinic Sig + Holder Binding</text>
+  <text x="550" y="483" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#065f46">+ Cached Revocation Status</text>
+
+  <!-- Relying Party A: Employer / Border -->
+  <rect x="790" y="346" width="270" height="72" rx="28" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="925" y="376" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#7c2d12">Employer / Border Desk</text>
+  <text x="925" y="399" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#9a3412">Sees: FIT Status + Clinic Valid</text>
+
+  <!-- Relying Party B: Destination Clinic -->
+  <rect x="790" y="434" width="270" height="72" rx="28" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="925" y="464" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="15.5" font-weight="700" fill="#064e3b">Destination Clinic</text>
+  <text x="925" y="487" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#047857">Sees: Blood Group, Allergies, TB</text>
+
+  <!-- Footer Legend -->
+  <rect x="36" y="558" width="22" height="14" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4"/>
+  <text x="66" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">Clinic / Employer Desk</text>
+
+  <rect x="276" y="558" width="22" height="14" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="306" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">MOSIP Inji (Certify / Verify)</text>
+
+  <rect x="566" y="558" width="22" height="14" rx="7" fill="#dcf1ff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="596" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">Worker Wallet / QR</text>
+
+  <rect x="796" y="558" width="22" height="14" rx="7" fill="#f2f0f0" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="826" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">did:web Trust Registry</text>
+</svg>
