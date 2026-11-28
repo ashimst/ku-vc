@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import lifecycleHtml from './vc-lifecycle-widget.html';
 import vcToVpHtml from './vc-to-vp-widget.html';
 import injiArchHtml from './inji-arch-widget.html';
+import twoDidsHtml from './two-dids-widget.html';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1649,7 +1650,7 @@ function Slide13({ goToSlide }) {
 }
 
 // ============================================================================
-// SLIDE REGISTRY (17 SLIDES)
+// SLIDE REGISTRY (18 SLIDES)
 // ============================================================================
 function SlideLifecycle() {
   return (
@@ -1684,6 +1685,26 @@ function SlideVCtoVP() {
         <iframe
           srcDoc={vcToVpHtml}
           title="Verifiable Credentials to Presentation Flow"
+          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function SlideTwoDids() {
+  return (
+    <div className="h-full flex flex-col justify-center">
+      <SlideHeader
+        badge="Foundations · Interactive"
+        headline="How Two DIDs Work: Issue, Present, Verify"
+        subline="Toggle between Real Holder and Thief to see how dual-DID holder binding stops stolen credentials."
+        accent="blue"
+      />
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <iframe
+          srcDoc={twoDidsHtml}
+          title="How Two DIDs Work: Issue, Present, Verify"
           style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
         />
       </div>
@@ -1847,18 +1868,19 @@ const SLIDES = [
   { id: 3, badge: 'Foundations', title: 'How a VC Works — The Trust Triangle', accent: 'blue', Component: Slide3 },
   { id: 4, badge: 'Foundations · Interactive', title: 'Interactive VC Lifecycle & Selective VP', accent: 'blue', Component: SlideLifecycle },
   { id: 5, badge: 'Foundations · Interactive', title: 'Multi-VC Bundling & Selective Presentation', accent: 'blue', Component: SlideVCtoVP },
-  { id: 6, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
-  { id: 7, badge: 'Q1 · Inji · Interactive', title: 'Interactive MOSIP Inji Architecture', accent: 'emerald', Component: SlideInjiArch },
-  { id: 8, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
-  { id: 9, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
-  { id: 10, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
-  { id: 11, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
-  { id: 12, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
-  { id: 13, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
-  { id: 14, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
-  { id: 15, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
-  { id: 16, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 17, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 6, badge: 'Foundations · Interactive', title: 'How Two DIDs Work (Holder vs. Thief)', accent: 'blue', Component: SlideTwoDids },
+  { id: 7, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
+  { id: 8, badge: 'Q1 · Inji · Interactive', title: 'Interactive MOSIP Inji Architecture', accent: 'emerald', Component: SlideInjiArch },
+  { id: 9, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
+  { id: 10, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
+  { id: 11, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
+  { id: 12, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
+  { id: 13, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
+  { id: 14, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
+  { id: 15, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
+  { id: 16, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
+  { id: 17, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
+  { id: 18, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
 ];
 
 // ============================================================================

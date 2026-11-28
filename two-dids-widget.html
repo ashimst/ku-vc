@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Two DIDs Work: Issue, Present, Verify</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+  :root {
+    color-scheme: light;
+    --ff-sans: 'Google Sans Flex', 'Segoe UI', system-ui, sans-serif;
+    --ff-mono: 'Google Sans Code', ui-monospace, monospace;
+    --surface: #fdfcfc;
+    --surface-dim: #f2f0f0;
+    --surface-bright: #ffffff;
+    --surface-container-high: #e6e6e6;
+    --on-surface: #0f172a;
+    --on-surface-variant: rgba(15, 23, 42, 0.65);
+    --primary: #3186ff;
+    --accent-container: #dcf1ff;
+    --positive: #008052;
+    --positive-container: #daf9d4;
+    --error: #de2d29;
+    --error-container: #ffdeec;
+    --chart-1: #2575fc;
+    --chart-3: #228a49;
+    --outline: #94a3b8;
+    --stroke-default: #e2e8f0;
+    --r-container: 28px;
+    --r-l: 22px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 8px;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--ff-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .widget-container {
+    width: 100%;
+    max-width: 708px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .diagram-stage {
+    width: 100%;
+    background: var(--surface-bright);
+    border: 1px solid var(--stroke-default);
+    border-radius: var(--r-container);
+    padding: 14px 12px;
+    overflow: hidden;
+  }
+  .diagram-svg { width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; user-select: none; }
+  .diagram-svg text { stroke: none; paint-order: fill; }
+  .stage-group { transition: opacity 240ms ease; cursor: pointer; }
+  .stage-group.is-dimmed { opacity: 0.34; }
+  .stage-card-bg { transition: fill 220ms ease, stroke 220ms ease; }
+  .stage-group.is-active .stage-card-bg { fill: var(--accent-container); stroke: var(--primary); stroke-width: 1.5; }
+  .stage-group:not(.is-active) .stage-card-bg { fill: var(--surface-dim); stroke: var(--stroke-default); stroke-width: 1; }
+  .badge-issuer-bg { fill: var(--chart-1); fill-opacity: 0.16; stroke: var(--chart-1); stroke-width: 1.2; }
+  .badge-holder-bg { fill: var(--chart-3); fill-opacity: 0.16; stroke: var(--chart-3); stroke-width: 1.2; }
+  .badge-thief-bg { fill: var(--error); fill-opacity: 0.16; stroke: var(--error); stroke-width: 1.2; }
+  .status-pass-bg { fill: var(--positive-container); stroke: var(--positive); stroke-width: 1; }
+  .status-fail-bg { fill: var(--error-container); stroke: var(--error); stroke-width: 1; }
+  .step-caption-bar {
+    margin-top: 10px; padding: 10px 14px; background: var(--surface-dim);
+    border-radius: var(--r-l); display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .step-caption-text { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--on-surface); flex: 1 1 280px; }
+  .step-counter { color: var(--on-surface-variant); font-family: var(--ff-mono); font-size: 12.5px; white-space: nowrap; }
+  .control-deck {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--surface-bright); border: 1px solid var(--stroke-default);
+    border-radius: var(--r-l);
+  }
+  .stage-nav-group, .presenter-toggle-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .toggle-label { color: var(--on-surface-variant); font-size: 13px; font-weight: 500; }
+  .seg-group { display: flex; background: var(--surface-dim); padding: 3px; border-radius: 999px; gap: 3px; }
+  .seg-btn {
+    padding: 6px 12px; border: 1px solid transparent; border-radius: 999px; background: transparent;
+    font-family: var(--ff-sans); font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--on-surface-variant);
+  }
+  .seg-btn.is-active { background: var(--surface-bright); color: var(--on-surface); border-color: var(--stroke-default); font-weight: 600; }
+  button.nav-btn {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px; padding: 0 12px; font-family: var(--ff-sans); font-size: 13px; font-weight: 500;
+    color: var(--on-surface); background: var(--surface-bright); border: 1px solid var(--stroke-default);
+    border-radius: 999px; cursor: pointer;
+  }
+  button.nav-btn:hover { background: var(--surface-container-high); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="widget-container">
+  <div class="diagram-stage">
+    <svg class="diagram-svg" viewBox="0 0 680 436" role="img" aria-label="How Two DIDs Work: Issue, Present, Verify">
+      <defs>
+        <marker id="lumi-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <line x1="200" y1="212" x2="216" y2="212" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)" pointer-events="none"/>
+      <line x1="420" y1="212" x2="436" y2="212" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)" pointer-events="none"/>
+
+      <g id="stage-1" class="stage-group is-active" data-step="1" tabindex="0" role="button">
+        <rect class="stage-card-bg" x="16" y="16" width="176" height="352" rx="32"/>
+        <text x="104" y="48" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">1. Issue</text>
+        <text x="104" y="68" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Stamp Both DIDs</text>
+        <rect x="28" y="88" width="152" height="260" rx="24" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="104" y="116" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Credential</text>
+        <text x="104" y="136" text-anchor="middle" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface-variant)">Claims: Diploma</text>
+        <text x="104" y="164" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Inside (Holder)</text>
+        <rect class="badge-holder-bg" x="38" y="174" width="132" height="32" rx="16"/>
+        <text x="104" y="195" text-anchor="middle" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">Student ID Tag</text>
+        <text x="104" y="232" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Stamped by (Issuer)</text>
+        <rect class="badge-issuer-bg" x="36" y="242" width="136" height="32" rx="16"/>
+        <text x="104" y="263" text-anchor="middle" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">University ID Tag</text>
+        <rect x="44" y="296" width="120" height="32" rx="16" fill="var(--surface-dim)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="104" y="317" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">Inner Seal</text>
+      </g>
+
+      <g id="stage-2" class="stage-group" data-step="2" tabindex="0" role="button">
+        <rect class="stage-card-bg" x="224" y="16" width="188" height="352" rx="32"/>
+        <text x="318" y="48" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">2. Present</text>
+        <text x="318" y="68" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Add Outer Seal</text>
+        <rect x="236" y="88" width="164" height="260" rx="24" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="318" y="114" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Presentation</text>
+        <rect x="248" y="128" width="140" height="100" rx="16" fill="var(--surface-dim)" stroke="var(--stroke-default)" stroke-width="1"/>
+        <text x="318" y="148" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Sealed Credential</text>
+        <rect class="badge-holder-bg" x="256" y="158" width="124" height="26" rx="13"/>
+        <text x="318" y="175" text-anchor="middle" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">Student ID Tag</text>
+        <rect class="badge-issuer-bg" x="254" y="192" width="128" height="26" rx="13"/>
+        <text x="318" y="209" text-anchor="middle" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">University ID Tag</text>
+        <text x="318" y="250" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Signed by (Presenter)</text>
+        <rect id="presenter-badge-bg" class="badge-holder-bg" x="252" y="260" width="132" height="32" rx="16"/>
+        <text id="presenter-badge-text" x="318" y="281" text-anchor="middle" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">Student ID Tag</text>
+        <rect x="258" y="304" width="120" height="32" rx="16" fill="var(--surface-dim)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="318" y="325" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">Outer Seal</text>
+      </g>
+
+      <g id="stage-3" class="stage-group" data-step="3" tabindex="0" role="button">
+        <rect class="stage-card-bg" x="444" y="16" width="220" height="352" rx="32"/>
+        <text x="554" y="48" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">3. Verify</text>
+        <text x="554" y="68" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">3 Simple Checks</text>
+        <rect x="456" y="88" width="196" height="80" rx="20" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="468" y="112" text-anchor="start" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">1. Is the Issuer real?</text>
+        <text x="468" y="132" text-anchor="start" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface-variant)">University → Inner</text>
+        <rect class="status-pass-bg" x="468" y="142" width="60" height="20" rx="10"/>
+        <text x="498" y="156" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">PASS</text>
+
+        <rect x="456" y="178" width="196" height="80" rx="20" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="468" y="202" text-anchor="start" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">2. Presenter signed?</text>
+        <text id="check2-sub" x="468" y="222" text-anchor="start" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface-variant)">Student → Outer</text>
+        <rect class="status-pass-bg" x="468" y="232" width="60" height="20" rx="10"/>
+        <text x="498" y="246" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">PASS</text>
+
+        <rect x="456" y="268" width="196" height="80" rx="20" fill="var(--surface-bright)" stroke="var(--outline)" stroke-width="1"/>
+        <text x="468" y="292" text-anchor="start" font-family="var(--ff-sans)" font-size="13" fill="var(--on-surface)">3. Same inside &amp; out?</text>
+        <text id="check3-sub" x="468" y="312" text-anchor="start" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface-variant)">Student = Student</text>
+        <rect id="check3-pill-bg" class="status-pass-bg" x="468" y="322" width="144" height="20" rx="10"/>
+        <text id="check3-pill-text" x="540" y="336" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" fill="var(--on-surface)">PASS</text>
+      </g>
+
+      <line x1="16" y1="388" x2="664" y2="388" stroke="var(--stroke-default)" stroke-width="1"/>
+      <rect class="badge-issuer-bg" x="28" y="404" width="20" height="14" rx="7"/>
+      <text x="56" y="416" text-anchor="start" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">University ID Tag (Issuer)</text>
+      <rect class="badge-holder-bg" x="284" y="404" width="20" height="14" rx="7"/>
+      <text x="312" y="416" text-anchor="start" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Student ID Tag (Holder)</text>
+      <rect class="badge-thief-bg" x="524" y="404" width="20" height="14" rx="7"/>
+      <text x="552" y="416" text-anchor="start" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Thief ID Tag</text>
+    </svg>
+
+    <div class="step-caption-bar" aria-live="polite">
+      <p class="step-caption-text" id="step-caption"></p>
+      <span class="step-counter" id="step-counter">Step 1 / 3</span>
+    </div>
+  </div>
+
+  <div class="control-deck">
+    <div class="stage-nav-group">
+      <button type="button" class="nav-btn" id="btn-prev">Prev</button>
+      <div class="seg-group" role="tablist" aria-label="Diagram stages">
+        <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-step="1">1. Issue</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-step="2">2. Present</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-step="3">3. Verify</button>
+      </div>
+      <button type="button" class="nav-btn" id="btn-next">Next</button>
+    </div>
+
+    <div class="presenter-toggle-wrap">
+      <span class="toggle-label">Presenter:</span>
+      <div class="seg-group" role="radiogroup" aria-label="Presenter identity">
+        <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" id="mode-holder">Real Holder</button>
+        <button type="button" class="seg-btn" role="radio" aria-checked="false" id="mode-thief">Thief</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = { step: 1, isThief: false };
+const CAPTIONS = {
+  1: {
+    holder: 'The Issuer writes the Student ID Tag inside the Credential, stamps its own University ID Tag, and locks it with the Inner Seal.',
+    thief: 'The Issuer writes the Student ID Tag inside the Credential, stamps its own University ID Tag, and locks it with the Inner Seal.'
+  },
+  2: {
+    holder: 'The Student places the sealed Credential into a Presentation envelope and locks the outside with the Outer Seal using their Student ID Tag.',
+    thief: 'A Thief puts the stolen Credential into a Presentation envelope and locks the outside with the Outer Seal using their own Thief ID Tag.'
+  },
+  3: {
+    holder: 'Without calling the Issuer, the Verifier checks both seals and confirms the Student ID Tag inside matches the Student ID Tag outside.',
+    thief: 'Both seals are valid, but Check 3 immediately fails: Student ID Tag inside does not match Thief ID Tag outside — stolen credential caught.'
+  }
+};
+const stageGroups = [document.getElementById('stage-1'), document.getElementById('stage-2'), document.getElementById('stage-3')];
+const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+const btnPrev = document.getElementById('btn-prev'), btnNext = document.getElementById('btn-next');
+const btnHolder = document.getElementById('mode-holder'), btnThief = document.getElementById('mode-thief');
+function syncControlsFromState() {
+  tabButtons.forEach(btn => {
+    const active = Number(btn.dataset.step) === state.step;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  btnPrev.disabled = state.step <= 1;
+  btnNext.disabled = state.step >= 3;
+  btnHolder.classList.toggle('is-active', !state.isThief);
+  btnHolder.setAttribute('aria-checked', !state.isThief ? 'true' : 'false');
+  btnThief.classList.toggle('is-active', state.isThief);
+  btnThief.setAttribute('aria-checked', state.isThief ? 'true' : 'false');
+}
+function updateViz() {
+  stageGroups.forEach((g, idx) => {
+    const isActive = (idx + 1) === state.step;
+    g.classList.toggle('is-active', isActive);
+    g.classList.toggle('is-dimmed', !isActive);
+  });
+  const bg = document.getElementById('presenter-badge-bg'), txt = document.getElementById('presenter-badge-text');
+  const c2 = document.getElementById('check2-sub'), c3 = document.getElementById('check3-sub');
+  const pBg = document.getElementById('check3-pill-bg'), pTxt = document.getElementById('check3-pill-text');
+  if (state.isThief) {
+    bg.setAttribute('class', 'badge-thief-bg'); txt.textContent = 'Thief ID Tag';
+    c2.textContent = 'Thief → Outer'; c3.textContent = 'Student ≠ Thief';
+    pBg.setAttribute('class', 'status-fail-bg'); pBg.setAttribute('width', '144');
+    pTxt.setAttribute('x', '540'); pTxt.textContent = 'FAIL: Stolen';
+  } else {
+    bg.setAttribute('class', 'badge-holder-bg'); txt.textContent = 'Student ID Tag';
+    c2.textContent = 'Student → Outer'; c3.textContent = 'Student = Student';
+    pBg.setAttribute('class', 'status-pass-bg'); pBg.setAttribute('width', '60');
+    pTxt.setAttribute('x', '498'); pTxt.textContent = 'PASS';
+  }
+  document.getElementById('step-caption').textContent = CAPTIONS[state.step][state.isThief ? 'thief' : 'holder'];
+  document.getElementById('step-counter').textContent = `Step ${state.step} / 3`;
+}
+function setStep(s) { state.step = Math.max(1, Math.min(3, Number(s))); syncControlsFromState(); updateViz(); }
+function setThief(f) { state.isThief = Boolean(f); syncControlsFromState(); updateViz(); }
+tabButtons.forEach(b => b.addEventListener('click', () => setStep(b.dataset.step)));
+stageGroups.forEach(g => g.addEventListener('click', () => setStep(g.dataset.step)));
+btnPrev.addEventListener('click', () => setStep(state.step - 1));
+btnNext.addEventListener('click', () => setStep(state.step + 1));
+btnHolder.addEventListener('click', () => setThief(false));
+btnThief.addEventListener('click', () => setThief(true));
+syncControlsFromState();
+updateViz();
+</script>
+</body>
+</html>
