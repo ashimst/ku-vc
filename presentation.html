@@ -1763,6 +1763,8 @@ updateViz();
   .arch-node.is-selected > rect.node-box { stroke: var(--primary); stroke-width: 2.2; }
   .arch-edge { transition: opacity 220ms ease; }
   .arch-edge.is-dimmed { opacity: 0.22; }
+  .arch-edge.is-dimmed .edge-pill-bg,
+  .arch-edge.is-dimmed text { opacity: 0; }
   .arch-edge.is-active .edge-line { stroke: var(--primary); stroke-width: 1.8; }
   .arch-edge.is-active .edge-pill-bg { fill: var(--accent-container); }
   .edge-pulse {
@@ -1771,37 +1773,38 @@ updateViz();
   }
   .arch-edge.is-active .edge-pulse { opacity: 0.95; animation: flowPulse 1.6s linear infinite; }
   @keyframes flowPulse { 0% { stroke-dashoffset: 150; } 100% { stroke-dashoffset: 0; } }
-  .detail-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .inspector-panel {
     background: var(--surface-dim); border: 1px solid var(--stroke-default);
-    border-radius: var(--r-l); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    border-radius: var(--r-l); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
   }
   .node-panel {
     background: var(--surface-bright); border: 1px solid var(--stroke-default);
-    border-radius: var(--r-l); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    border-radius: var(--r-l); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
   }
   .panel-eyebrow {
-    font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.04em;
+    font-family: var(--ff-mono); font-size: 10.5px; letter-spacing: 0.04em;
     text-transform: uppercase; color: var(--on-surface-variant); margin: 0;
   }
-  .panel-title { margin: 2px 0 0; font-size: 15px; font-weight: 600; color: var(--on-surface); }
-  .panel-desc { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--on-surface); }
-  .kv-list { display: flex; flex-direction: column; gap: 6px; }
-  .kv-row { display: flex; flex-direction: column; gap: 1px; padding-top: 6px; border-top: 1px solid var(--on-surface-low); }
-  .kv-label { font-size: 11px; color: var(--on-surface-variant); }
-  .kv-value { font-family: var(--ff-mono); font-size: 12px; color: var(--on-surface); word-break: break-word; }
-  .component-list { margin: 0; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.35; }
-  .protocol-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .panel-title { margin: 1px 0 0; font-size: 14px; font-weight: 600; color: var(--on-surface); }
+  .panel-desc { margin: 0; font-size: 12px; line-height: 1.35; color: var(--on-surface); }
+  .kv-list { display: flex; flex-direction: column; gap: 4px; }
+  .kv-row { display: flex; flex-direction: column; gap: 1px; padding-top: 4px; border-top: 1px solid var(--on-surface-low); }
+  .kv-label { font-size: 10.5px; color: var(--on-surface-variant); }
+  .kv-value { font-family: var(--ff-mono); font-size: 11.5px; color: var(--on-surface); word-break: break-word; }
+  .component-list { margin: 0; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.32; }
+  .protocol-row { display: flex; flex-wrap: wrap; gap: 4px; }
   .protocol-tag {
-    font-family: var(--ff-mono); font-size: 11px; padding: 2px 9px;
+    font-family: var(--ff-mono); font-size: 10.5px; padding: 2px 8px;
     border-radius: var(--r-full); background: var(--surface-dim); color: var(--on-surface);
     border: 1px solid var(--stroke-default);
   }
   @media (min-width: 820px) {
-    .widget-container { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 10px; align-items: start; }
-    .step-toolbar { grid-column: 1 / -1; }
-    .diagram-surface { grid-column: 1; }
-    .diagram-svg { max-width: 100%; max-height: 390px; }
+    html, body { padding: 4px 8px; }
+    .widget-container { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 10px; align-items: start; }
+    .step-toolbar { grid-column: 1 / -1; padding: 6px 10px; }
+    .diagram-surface { grid-column: 1; padding: 8px; }
+    .diagram-svg { max-width: 100%; max-height: 365px; }
     .detail-grid { grid-column: 2; gap: 8px; }
   }
 </style>
