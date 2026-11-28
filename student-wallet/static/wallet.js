@@ -277,6 +277,14 @@
 
       await pace();
       setStep("store", { state: "run" });
+      const newType = typeOf(res.credential);
+      const newSid = (res.credential.credentialSubject || {}).student_id || "";
+      creds = creds.filter((c) => {
+        if (!c || !c.vc) return false;
+        if (c.vc.id && c.vc.id === res.credential.id) return false;
+        const cSid = (c.vc.credentialSubject || {}).student_id || "";
+        return !(typeOf(c.vc) === newType && cSid === newSid);
+      });
       creds.unshift({ vc: res.credential, added: new Date().toISOString() });
       const ok = save(STORE, creds);
       setStep("store", ok ? { state: "done", ms: 0, data: { stored_in: "this browser (localStorage)", credentials_in_wallet: creds.length } }
