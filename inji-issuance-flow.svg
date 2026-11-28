@@ -39,10 +39,10 @@
   <rect x="358" y="308" width="174" height="24" rx="12" fill="#dcf1ff" stroke="#93c5fd" stroke-width="1"/>
   <text x="445" y="324" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1e40af">3. Req + Holder did:key</text>
 
-  <!-- 4. Hospital DB + AI -> Certify -->
+  <!-- 4. Issuer Record Store -> Certify -->
   <path d="M 790 434 L 660 434 Q 635 434 635 409 L 635 262" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#arrow-gray)"/>
   <rect x="652" y="346" width="166" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="735" y="362" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" fill="#334155">4. Read / AI Claims</text>
+  <text x="735" y="362" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" fill="#334155">4. Fetch Claims</text>
 
   <!-- 5. Certify -> Wallet (Signed W3C VC) -->
   <path d="M 545 256 L 545 436 Q 545 460 520 460 L 348 460" fill="none" stroke="#059669" stroke-width="2.5" stroke-dasharray="4 4" marker-end="url(#arrow-emerald)"/>
@@ -74,11 +74,11 @@
   <text x="207" y="452" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-style="italic" fill="#1d4ed8">Holder &amp; BFF Orchestrator</text>
   <text x="207" y="472" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#1e40af">Keystore · PixelPass QR · Tuvali BLE</text>
 
-  <!-- Node: Hospital DB + AI Ingestion -->
+  <!-- Node: Issuer Record Store -->
   <rect x="798" y="388" width="258" height="104" rx="46" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
-  <text x="927" y="428" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17.5" font-weight="700" fill="#7c2d12">Hospital DB + AI Layer</text>
+  <text x="927" y="428" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="17.5" font-weight="700" fill="#7c2d12">Issuer Record Store</text>
   <text x="927" y="452" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-style="italic" fill="#c2410c">DataProviderPlugin</text>
-  <text x="927" y="472" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#9a3412">EHR / SIS Records + PDF Extraction</text>
+  <text x="927" y="472" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#9a3412">Authoritative DB / Registry</text>
 
   <!-- Footer Legend -->
   <rect x="36" y="558" width="22" height="14" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
@@ -88,7 +88,7 @@
   <text x="286" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">Holder (Inji Wallet + Mimoto)</text>
 
   <rect x="546" y="558" width="22" height="14" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4"/>
-  <text x="576" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">Existing DB + AI Adapter</text>
+  <text x="576" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">Source Registry / DB</text>
 
   <rect x="816" y="558" width="22" height="14" rx="7" fill="#f2f0f0" stroke="#94a3b8" stroke-width="1.4"/>
   <text x="846" y="570" font-family="ui-monospace, Consolas, monospace" font-size="12.5" fill="#334155">Public Trust Registry</text>
