@@ -1665,7 +1665,7 @@ function SlideLifecycle() {
         <iframe
           srcDoc={lifecycleHtml}
           title="Verifiable Credential Lifecycle Architecture"
-          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
+          style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
         />
       </div>
     </div>
@@ -1685,7 +1685,7 @@ function SlideVCtoVP() {
         <iframe
           srcDoc={vcToVpHtml}
           title="Verifiable Credentials to Presentation Flow"
-          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
+          style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
         />
       </div>
     </div>
@@ -1705,7 +1705,7 @@ function SlideTwoDids() {
         <iframe
           srcDoc={twoDidsHtml}
           title="How Two DIDs Work: Issue, Present, Verify"
-          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
+          style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
         />
       </div>
     </div>
@@ -1725,7 +1725,7 @@ function SlideInjiArch() {
         <iframe
           srcDoc={injiArchHtml}
           title="MOSIP Inji Architecture Diagram"
-          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
+          style={{ width: '100%', height: 'min(560px, calc(100vh - 215px))', border: 0, display: 'block' }}
         />
       </div>
     </div>
