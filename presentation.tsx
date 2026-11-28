@@ -1578,39 +1578,39 @@ function Slide12() {
 function Slide13({ goToSlide }) {
   const answers = [
     {
-      q: 'Q1',
+      q: '01',
       label: 'Inji & DigiLocker',
       text: 'MOSIP Inji is an open-source, offline-ready VC toolkit; DigiLocker is India’s centralized API gateway connecting citizens to official issuers.',
       accent: 'emerald',
-      target: 3,
+      target: 5,
     },
     {
-      q: 'Q2',
-      label: 'VC Applications',
-      text: 'Inji puts tamper-proof, privacy-preserving VCs directly in the user’s wallet or printed QR—ideal for offline and cross-border checks.',
+      q: '02',
+      label: 'Inji vs. DigiLocker',
+      text: 'Inji puts tamper-proof, selective-disclosure VCs directly in the user’s wallet or printed QR—ideal for offline and cross-border checks.',
       accent: 'violet',
-      target: 6,
-    },
-    {
-      q: 'Q3',
-      label: 'Health Sector Work',
-      text: 'High-value opportunities in Nepal include HIB insurance cards, migrant worker medical certificates, portable patient summaries, and clinician licenses.',
-      accent: 'coral',
-      target: 7,
-    },
-    {
-      q: 'Q4',
-      label: 'KU Research',
-      text: 'KU can lead research in FHIR-in-VCs, offline revocation, SD-JWT privacy, low-literacy usability, and on-device biometric anti-fraud.',
-      accent: 'indigo',
       target: 8,
     },
     {
-      q: 'Q5',
-      label: 'VC + Health Use Case',
-      text: 'One clinic-signed credential can prove “Fit” to an employer while sharing blood group and allergies with a referral hospital—safely and offline.',
+      q: '03',
+      label: 'Health Sector Work',
+      text: 'High-value opportunities in Nepal include HIB insurance cards, migrant worker medical certificates, portable patient summaries, and clinician licenses.',
       accent: 'coral',
+      target: 9,
+    },
+    {
+      q: '04',
+      label: 'KU Research',
+      text: 'KU can lead research in FHIR-in-VCs, offline revocation, SD-JWT privacy, low-literacy usability, and on-device biometric anti-fraud.',
+      accent: 'indigo',
       target: 10,
+    },
+    {
+      q: '05',
+      label: 'Adaptation & AI Boundary',
+      text: 'Wrap existing EHR/SIS databases with 4 thin seams without rip-and-replace; use AI for ingestion & triage while keeping signing & verification 100% deterministic.',
+      accent: 'coral',
+      target: 11,
     },
   ];
 
@@ -1618,7 +1618,7 @@ function Slide13({ goToSlide }) {
     <div className="h-full flex flex-col">
       <SlideHeader
         badge="Summary · Ready for Discussion"
-        headline="Key Takeaways — Five Questions Answered"
+        headline="Key Takeaways &amp; Architecture Summary"
         subline="Click any takeaway to jump straight back to its detailed slide during Q&A."
         accent="blue"
       />
@@ -1651,7 +1651,7 @@ function Slide13({ goToSlide }) {
 }
 
 // ============================================================================
-// SLIDE REGISTRY (19 SLIDES)
+// SLIDE REGISTRY (15 SLIDES)
 // ============================================================================
 function SlideLifecycle() {
   return (
@@ -1886,23 +1886,19 @@ function SlideHospitalAI() {
 const SLIDES = [
   { id: 1, badge: 'Overview', title: 'Verifiable Credentials in Healthcare', accent: 'blue', Component: Slide1 },
   { id: 2, badge: 'Foundations', title: 'Why Verifiable Credentials?', accent: 'blue', Component: Slide2 },
-  { id: 3, badge: 'Foundations', title: 'How a VC Works — The Trust Triangle', accent: 'blue', Component: Slide3 },
-  { id: 4, badge: 'Foundations · Interactive', title: 'Interactive VC Lifecycle & Selective VP', accent: 'blue', Component: SlideLifecycle },
-  { id: 5, badge: 'Foundations · Interactive', title: 'Multi-VC Bundling & Selective Presentation', accent: 'blue', Component: SlideVCtoVP },
-  { id: 6, badge: 'Foundations · Interactive', title: 'How Two DIDs Work (Holder vs. Thief)', accent: 'blue', Component: SlideTwoDids },
-  { id: 7, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
-  { id: 8, badge: 'Q1 · Inji · Interactive', title: 'Interactive MOSIP Inji Architecture', accent: 'emerald', Component: SlideInjiArch },
-  { id: 9, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
-  { id: 10, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
-  { id: 11, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
-  { id: 12, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
-  { id: 13, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
-  { id: 14, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
-  { id: 15, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
-  { id: 16, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
-  { id: 17, badge: 'Architecture · AI & Crypto', title: 'Hospital Ecosystem: AI vs. Deterministic Crypto', accent: 'coral', Component: SlideHospitalAI },
-  { id: 18, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 19, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 3, badge: 'Foundations · Interactive', title: 'Interactive VC Lifecycle & Selective VP', accent: 'blue', Component: SlideLifecycle },
+  { id: 4, badge: 'Foundations · Interactive', title: 'Multi-VC Bundling & Selective Presentation', accent: 'blue', Component: SlideVCtoVP },
+  { id: 5, badge: 'Foundations · Interactive', title: 'How Two DIDs Work (Holder vs. Thief)', accent: 'blue', Component: SlideTwoDids },
+  { id: 6, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
+  { id: 7, badge: 'Q1 · Inji · Interactive', title: 'Interactive MOSIP Inji Architecture', accent: 'emerald', Component: SlideInjiArch },
+  { id: 8, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
+  { id: 9, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
+  { id: 10, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
+  { id: 11, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
+  { id: 12, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
+  { id: 13, badge: 'Architecture · AI & Crypto', title: 'Hospital Ecosystem: AI vs. Deterministic Crypto', accent: 'coral', Component: SlideHospitalAI },
+  { id: 14, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
+  { id: 15, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
 ];
 
 // ============================================================================
