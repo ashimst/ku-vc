@@ -63,6 +63,8 @@ def issuer_metadata():
         raise HTTPException(502, f"Inji Certify metadata unavailable: {e}") from e
     offers = []
     for cid, conf in md.get("credential_configurations_supported", {}).items():
+        if conf.get("format") != "ldp_vc":
+            continue
         t = CREDENTIAL_TYPES.get(cid)
         offers.append({"id": cid, "scope": conf.get("scope"),
                        "label_en": t.label_en if t else cid, "label_ne": t.label_ne if t else cid,
@@ -136,6 +138,14 @@ def credential(body: CredentialRequest):
     data = r.json()
     vc = data["credential"] if "credential" in data else data["credentials"][0]["credential"]
     ms = _ms(t0)
+    if isinstance(vc, str):
+        issuer_jwt = vc.split("~")[0]
+        claims = jwt.decode(issuer_jwt, options={"verify_signature": False})
+        return {"ms": ms, "credential": vc,
+                "shown": {"format": "dc+sd-jwt", "vct": claims.get("vct"), "issuer": claims.get("iss"),
+                          "student_id": claims.get("student_id"),
+                          "disclosures": max(0, len([p for p in vc.split("~")[1:] if p])),
+                          "jwt_preview": _short(issuer_jwt, 48)}}
     proof = vc.get("proof", {})
     return {"ms": ms, "credential": vc,
             "shown": {"type": vc.get("type"), "issuer": vc.get("issuer"),
