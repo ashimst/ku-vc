@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import lifecycleHtml from './vc-lifecycle-widget.html';
 import vcToVpHtml from './vc-to-vp-widget.html';
+import injiArchHtml from './inji-arch-widget.html';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1648,7 +1649,7 @@ function Slide13({ goToSlide }) {
 }
 
 // ============================================================================
-// SLIDE REGISTRY (15 SLIDES)
+// SLIDE REGISTRY (16 SLIDES)
 // ============================================================================
 function SlideLifecycle() {
   return (
@@ -1690,6 +1691,26 @@ function SlideVCtoVP() {
   );
 }
 
+function SlideInjiArch() {
+  return (
+    <div className="h-full flex flex-col justify-center">
+      <SlideHeader
+        badge="Q1 · Inji · Interactive"
+        title="MOSIP Inji System Architecture"
+        subtitle="Explore OpenID4VCI issuance, OpenID4VP online verification, and PixelPass / BLE offline verification."
+        accent="emerald"
+      />
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <iframe
+          srcDoc={injiArchHtml}
+          title="MOSIP Inji Architecture Diagram"
+          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
+        />
+      </div>
+    </div>
+  );
+}
+
 const SLIDES = [
   { id: 1, badge: 'Overview', title: 'Verifiable Credentials in Healthcare', accent: 'blue', Component: Slide1 },
   { id: 2, badge: 'Foundations', title: 'Why Verifiable Credentials?', accent: 'blue', Component: Slide2 },
@@ -1697,15 +1718,16 @@ const SLIDES = [
   { id: 4, badge: 'Foundations · Interactive', title: 'Interactive VC Lifecycle & Selective VP', accent: 'blue', Component: SlideLifecycle },
   { id: 5, badge: 'Foundations · Interactive', title: 'Multi-VC Bundling & Selective Presentation', accent: 'blue', Component: SlideVCtoVP },
   { id: 6, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
-  { id: 7, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
-  { id: 8, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
-  { id: 9, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
-  { id: 10, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
-  { id: 11, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
-  { id: 12, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
-  { id: 13, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
-  { id: 14, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 15, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 7, badge: 'Q1 · Inji · Interactive', title: 'Interactive MOSIP Inji Architecture', accent: 'emerald', Component: SlideInjiArch },
+  { id: 8, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
+  { id: 9, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
+  { id: 10, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
+  { id: 11, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
+  { id: 12, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
+  { id: 13, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
+  { id: 14, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
+  { id: 15, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
+  { id: 16, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
 ];
 
 // ============================================================================
