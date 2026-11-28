@@ -1079,13 +1079,13 @@ function Slide8() {
       impact: 'Stops fake photocopies and speeds up patient intake where internet is unreliable.',
     },
     {
-      title: 'Pre-Departure Migrant Worker Medical Certificates',
-      icon: Plane,
-      tag: 'Cross-Border Trust',
-      color: 'border-orange-300',
-      iconBg: 'bg-orange-600 text-white',
-      desc: 'Stops forged clinic reports with signed Fit/Unfit VCs that employers and embassies abroad can trust instantly.',
-      impact: 'Protects honest workers and lets authorities revoke keys of fraudulent clinics.',
+      title: 'Maternal & Emergency Referral VCs',
+      icon: HeartPulse,
+      tag: 'Safe Motherhood',
+      color: 'border-rose-300',
+      iconBg: 'bg-rose-600 text-white',
+      desc: 'Rural health posts sign antenatal triage and risk flags into offline-verifiable VCs for mothers traveling to Kathmandu.',
+      impact: 'Enables zero-delay emergency admission at tertiary hospitals without repeating critical lab tests.',
     },
     {
       title: 'Portable Patient Summaries & Referrals',
@@ -1577,63 +1577,65 @@ function Slide12() {
 // SLIDE 13: SUMMARY & DISCUSSION ("Summary")
 // ============================================================================
 function Slide13({ goToSlide }) {
-  const [audience, setAudience] = useState('employer');
-  const isEmployer = audience === 'employer';
+  const [role, setRole] = useState('triage');
+  const isTriage = role === 'triage';
 
   const pipeline = [
     {
       step: '01 · Issue',
-      actor: 'Accredited Clinic + Inji Certify',
-      detail: 'Clinic runs pre-departure exam; Inji Certify binds worker did:key, signs W3C Medical Fitness VC (Ed25519), and registers StatusList2021.',
+      actor: 'Rural Health Post + Inji Certify',
+      detail: 'Rural midwife/FCHV conducts ANC exam and detects high-risk pre-eclampsia; Inji Certify signs offline W3C Maternal Referral VC (Ed25519) with MoHP trust anchor.',
       accent: 'emerald',
     },
     {
       step: '02 · Hold',
-      actor: 'Inji Wallet + PixelPass QR',
-      detail: 'Worker saves VC in Inji Wallet (or carries a printed PixelPass CBOR QR card—works with zero smartphone or international roaming).',
+      actor: 'Matri Surakshya Card + Inji Wallet',
+      detail: 'Mother & escort hold VC in Inji Wallet or printed PixelPass 2D QR on the maternal booklet—operates 100% offline across remote mountain ambulances.',
       accent: 'blue',
     },
     {
       step: '03 · Present',
-      actor: 'OpenID4VP / Tuvali BLE',
-      detail: 'Selective disclosure shares only the claims needed for each verifier—never exposing full clinical notes to employers or borders.',
+      actor: 'Selective Disclosure (SD-JWT VP)',
+      detail: 'Presents emergency triage indicators & blood group to the labor ward, while cryptographically blinding sensitive social/stigmatizing attributes from desk clerks.',
       accent: 'indigo',
     },
     {
       step: '04 · Verify',
-      actor: 'Inji Verify + did:web',
-      detail: 'Destination desk checks clinic accreditation, Ed25519 proof, holder binding, and revocation status online or offline via cached did:web keys.',
+      actor: 'Inji Verify at Tertiary Center',
+      detail: 'Prasuti Griha / TUTH emergency desk scans QR with zero phone call to rural clinic, verifying did:web signature in milliseconds for immediate OT admission.',
       accent: 'coral',
     },
   ];
 
-  const disclosed = isEmployer
+  const disclosed = isTriage
     ? [
-        { k: 'Worker Name', v: 'Ramesh Gurung' },
-        { k: 'Passport / National ID', v: 'Verified (Holder Bound)' },
-        { k: 'Accredited Clinic', v: 'Dhulikhel Medical Center (Gov Approved)' },
-        { k: 'Fitness Status', v: 'FIT FOR OVERSEAS EMPLOYMENT' },
-        { k: 'Valid Until', v: '2027-05-28 · StatusList2021 Active' },
+        { k: 'Patient Name', v: 'Sita Maya Tamang (24y)' },
+        { k: 'Gestational Age', v: '34 Weeks + 4 Days (Pre-Term Risk)' },
+        { k: 'Primary Referral Diagnosis', v: 'Severe Pre-Eclampsia (BP 160/110 mmHg)' },
+        { k: 'Blood Group & Rh', v: 'O Negative (Rh -ve) · Alert!' },
+        { k: 'Pre-Referral Medication', v: 'MgSO4 10g IM + Nifedipine given @ 06:30' },
+        { k: 'Origin Birthing Center', v: 'Jumla Rural Health Post (did:web Validated ✓)' },
       ]
     : [
-        { k: 'Worker Name', v: 'Ramesh Gurung' },
-        { k: 'Blood Group', v: 'O Positive (O+)' },
-        { k: 'Allergies', v: 'Penicillin' },
-        { k: 'Immunizations', v: 'MMR, Hep-B, Meningococcal (Verified)' },
-        { k: 'TB / Chest X-Ray Screening', v: 'Clear · 2026-11-20' },
+        { k: 'Patient Name', v: 'Sita Maya Tamang' },
+        { k: 'Referral Urgency', v: 'CRITICAL MATERNAL REFERRAL (APPROVED)' },
+        { k: 'Aama Surakshya Scheme', v: 'Gov Safe Motherhood Enrolled ✓' },
+        { k: 'Transport Grant', v: 'Mountain Referral Subsidy (NPR 4,000)' },
+        { k: 'Clinical Labs & Vitals', v: '[BLINDED - Medical Confidentiality]' },
+        { k: 'Sensitive Social / HIV Data', v: '[BLINDED - Anti-Stigma Protection]' },
       ];
 
   return (
     <div className="h-full flex flex-col">
       <SlideHeader
-        badge="Closing Case · MOSIP Inji in Action"
-        headline="Migrant Worker Pre-Departure Health VC on MOSIP Inji"
-        subline="End-to-end verifiable fitness &amp; clinical portability for Nepali migrant workers—tamper-proof, privacy-preserving, and offline-ready."
-        accent="emerald"
+        badge="Closing Case · MOSIP Inji for Health Equity"
+        headline="Maternal Emergency Referral VC: Rural Health Post to Kathmandu"
+        subline="Ensuring zero-delay triage and anti-stigma privacy for marginalized pregnant women referred from remote mountain clinics to urban tertiary hospitals."
+        accent="coral"
       />
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left: 4-Stage MOSIP Inji Migrant Worker Pipeline */}
+        {/* Left: 4-Stage Rural Maternal Referral Pipeline */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {pipeline.map((item) => {
             const p = ACCENTS[item.accent] || ACCENTS.emerald;
@@ -1660,25 +1662,25 @@ function Slide13({ goToSlide }) {
         <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-xs font-mono font-bold uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-mono font-bold uppercase text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">
                 Selective VP View
               </span>
               <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
                 <button
-                  onClick={() => setAudience('employer')}
+                  onClick={() => setRole('triage')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                    isEmployer ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    isTriage ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Employer / Border
+                  Labor Ward / OT
                 </button>
                 <button
-                  onClick={() => setAudience('hospital')}
+                  onClick={() => setRole('clerk')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                    !isEmployer ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    !isTriage ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Destination Clinic
+                  Admission Desk
                 </button>
               </div>
             </div>
@@ -1697,10 +1699,10 @@ function Slide13({ goToSlide }) {
           </div>
 
           <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
-            <span>{isEmployer ? 'Clinical notes & blood group hidden' : 'Verified via cached did:web offline'}</span>
+            <span>{isTriage ? 'Immediate Rh- blood prep & emergency OT alert' : 'Sensitive social/caste data blinded'}</span>
             <button
               onClick={() => goToSlide(6)}
-              className="text-emerald-700 font-bold hover:underline cursor-pointer"
+              className="text-rose-700 font-bold hover:underline cursor-pointer"
             >
               View Inji Arch →
             </button>
@@ -1979,7 +1981,7 @@ const SLIDES = [
   { id: 12, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
   { id: 13, badge: 'Architecture · AI + Inji', title: 'Hospital Ecosystem: AI + MOSIP Inji', accent: 'coral', Component: SlideHospitalAI },
   { id: 14, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 15, badge: 'Closing Case · Inji', title: 'Migrant Worker Health VC on MOSIP Inji', accent: 'emerald', Component: Slide13 },
+  { id: 15, badge: 'Closing Case · Safe Motherhood', title: 'Maternal Referral VC on MOSIP Inji', accent: 'coral', Component: Slide13 },
 ];
 
 // ============================================================================
