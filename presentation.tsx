@@ -1648,20 +1648,41 @@ function Slide13({ goToSlide }) {
 // ============================================================================
 // SLIDE REGISTRY (13 SLIDES)
 // ============================================================================
+function SlideLifecycle() {
+  return (
+    <div className="h-full flex flex-col justify-center">
+      <SlideHeader
+        badge="Foundations · Interactive"
+        title="Verifiable Credential Lifecycle & Selective VP"
+        subtitle="Step through Registry, Issuance, Request, Selective Disclosure, and Dual-Check Verification."
+        accent="blue"
+      />
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <iframe
+          src="./vc-lifecycle-widget.html"
+          title="Verifiable Credential Lifecycle Architecture"
+          className="w-full h-[580px] border-0"
+        />
+      </div>
+    </div>
+  );
+}
+
 const SLIDES = [
   { id: 1, badge: 'Overview', title: 'Verifiable Credentials in Healthcare', accent: 'blue', Component: Slide1 },
   { id: 2, badge: 'Foundations', title: 'Why Verifiable Credentials?', accent: 'blue', Component: Slide2 },
   { id: 3, badge: 'Foundations', title: 'How a VC Works — The Trust Triangle', accent: 'blue', Component: Slide3 },
-  { id: 4, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
-  { id: 5, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
-  { id: 6, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
-  { id: 7, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
-  { id: 8, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
-  { id: 9, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
-  { id: 10, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
-  { id: 11, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
-  { id: 12, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 13, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 4, badge: 'Foundations · Interactive', title: 'Interactive VC Lifecycle & Selective VP', accent: 'blue', Component: SlideLifecycle },
+  { id: 5, badge: 'Q1 · Inji', title: 'What is MOSIP Inji?', accent: 'emerald', Component: Slide4 },
+  { id: 6, badge: 'Q1 · DigiLocker', title: 'What is DigiLocker?', accent: 'violet', Component: Slide5 },
+  { id: 7, badge: 'Q2 · VC Applications', title: 'How Inji Applies Verifiable Credentials', accent: 'emerald', Component: Slide6 },
+  { id: 8, badge: 'Q2 · VC Applications', title: 'Inji vs. DigiLocker Side-by-Side', accent: 'violet', Component: Slide7 },
+  { id: 9, badge: 'Q3 · Health Work', title: 'Health Sector Opportunities in Nepal', accent: 'coral', Component: Slide8 },
+  { id: 10, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
+  { id: 11, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
+  { id: 12, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
+  { id: 13, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
+  { id: 14, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
 ];
 
 // ============================================================================

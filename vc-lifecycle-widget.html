@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verifiable Credential Lifecycle Architecture</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+:root {
+  color-scheme: light;
+  --ff-sans: 'Google Sans Flex', 'Segoe UI', system-ui, sans-serif;
+  --ff-mono: 'Google Sans Code', ui-monospace, monospace;
+  --surface: #fdfcfc;
+  --surface-dim: #f2f0f0;
+  --surface-bright: #ffffff;
+  --surface-container: #f2f0f0;
+  --surface-container-high: #e6e6e6;
+  --on-surface: #0f172a;
+  --on-surface-variant: rgba(15, 23, 42, 0.65);
+  --primary: #3186ff;
+  --accent: #9dd2ff;
+  --accent-container: #dcf1ff;
+  --positive-container: #daf9d4;
+  --outline: #94a3b8;
+  --stroke-default: #e2e8f0;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 8px;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.widget-container {
+  width: 100%;
+  max-width: 708px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.step-bar {
+  background-color: var(--surface-bright);
+  border: 1px solid var(--stroke-default);
+  border-radius: 24px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.step-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.step-tabs, .step-nav-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  font-family: var(--ff-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface);
+  background: var(--surface-bright);
+  border: 1px solid var(--stroke-default);
+  border-radius: 999px;
+  cursor: pointer;
+}
+button:hover { background: var(--surface-container-high); }
+button.is-selected {
+  background: var(--accent-container);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+button.lumi-btn--accent {
+  background: var(--accent);
+  border-color: transparent;
+}
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.step-title { margin: 0; font-size: 18px; font-weight: 600; }
+.step-desc { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+.diagram-stage {
+  background: var(--surface-bright);
+  border: 1px solid var(--stroke-default);
+  border-radius: 28px;
+  padding: 12px;
+  overflow: hidden;
+}
+.diagram-svg { width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto; user-select: none; }
+.diagram-svg text { stroke: none; paint-order: fill; }
+.arch-node { cursor: pointer; outline: none; }
+.arch-node .node-box { fill: var(--surface-container); stroke: var(--outline); stroke-width: 1.2; transition: all 220ms ease; }
+.arch-node:hover .node-box { fill: var(--surface-container-high); }
+.arch-node.is-active .node-box { fill: var(--accent-container); stroke: var(--primary); stroke-width: 1.6; }
+.arch-node.is-selected .node-box { stroke: var(--on-surface); stroke-width: 2; }
+.arch-node.is-active.is-selected .node-box { stroke: var(--primary); stroke-width: 2.2; }
+.edge-group { opacity: 0.24; transition: opacity 240ms ease; pointer-events: none; }
+.edge-group.is-active { opacity: 1; }
+.edge-line { fill: none; stroke: var(--on-surface); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 0 4; }
+.edge-group.is-active .edge-line { stroke: var(--primary); }
+.edge-pulse { fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 18 260; stroke-dashoffset: 278; opacity: 0; }
+.edge-group.is-active .edge-pulse { opacity: 0.9; animation: flowPulse 1.8s linear infinite; }
+@keyframes flowPulse { from { stroke-dashoffset: 278; } to { stroke-dashoffset: 0; } }
+.edge-pill-bg { fill: var(--surface-dim); }
+.edge-group.is-active .edge-pill-bg { fill: var(--accent-container); }
+.inspector-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 600px) { .inspector-grid { grid-template-columns: minmax(0, 1fr); } }
+.payload-panel, .node-panel {
+  border: 1px solid var(--stroke-default);
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.payload-panel { background: var(--surface-dim); }
+.node-panel { background: var(--surface-bright); }
+.panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.panel-title { margin: 0; font-size: 16px; font-weight: 600; }
+.artifact-badge { font-family: var(--ff-mono); font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--surface-bright); color: var(--on-surface-variant); border: 1px solid var(--stroke-default); }
+.sd-toggle-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--surface-bright); font-size: 13px; }
+.sd-toggle-bar.is-visible { display: flex; }
+.dual-check-box { display: none; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--positive-container); font-family: var(--ff-mono); font-size: 12px; }
+.dual-check-box.is-visible { display: flex; }
+.check-line { margin: 0; }
+.payload-list { display: flex; flex-direction: column; gap: 6px; }
+.payload-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--surface-bright); }
+.payload-row.state-pending { opacity: 0.48; }
+.payload-field-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.payload-field-name { font-size: 13px; font-weight: 600; }
+.payload-field-val { font-family: var(--ff-mono); font-size: 11.5px; color: var(--on-surface-variant); word-break: break-word; }
+.claims-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.claim-tag { font-family: var(--ff-mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--surface-dim); }
+.claim-tag.tag-hidden { text-decoration: line-through; opacity: 0.65; }
+.claim-tag.tag-revealed { background: var(--accent-container); }
+.claim-tag.tag-verified { background: var(--positive-container); }
+.status-pill { font-family: var(--ff-mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface-dim); color: var(--on-surface-variant); white-space: nowrap; }
+.status-pill.is-sealed { color: var(--on-surface); }
+.status-pill.is-revealed { background: var(--accent-container); color: var(--on-surface); }
+.status-pill.is-verified { background: var(--positive-container); color: var(--on-surface); }
+.node-role-label { font-family: var(--ff-mono); font-size: 12px; color: var(--on-surface-variant); margin: 0; }
+.node-knowledge-box { background: var(--surface-dim); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.node-section-title { font-size: 12px; color: var(--on-surface-variant); margin: 0; }
+.node-body-text { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.node-hint { margin: auto 0 0; font-size: 12px; color: var(--on-surface-variant); }
+</style>
+</head>
+<body>
+<div class="widget-container">
+  <section class="step-bar" aria-label="Lifecycle stage navigation">
+    <div class="step-controls-row">
+      <div class="step-tabs" role="tablist">
+        <button type="button" class="is-selected" role="tab" id="tab-1" data-step="1" aria-selected="true">1. Registry</button>
+        <button type="button" role="tab" id="tab-2" data-step="2" aria-selected="false">2. Issuance</button>
+        <button type="button" role="tab" id="tab-3" data-step="3" aria-selected="false">3. Request</button>
+        <button type="button" role="tab" id="tab-4" data-step="4" aria-selected="false">4. Selective VP</button>
+        <button type="button" role="tab" id="tab-5" data-step="5" aria-selected="false">5. Verify</button>
+      </div>
+      <div class="step-nav-btns">
+        <button type="button" id="btn-prev">Prev</button>
+        <button type="button" class="lumi-btn--accent" id="btn-next">Next</button>
+      </div>
+    </div>
+    <div>
+      <h2 class="step-title" id="step-title">1. Registry Setup</h2>
+      <p class="step-desc" id="step-desc">Issuer publishes its Issuer Public Key and Credential Schema to the Verifiable Data Registry.</p>
+    </div>
+  </section>
+
+  <section class="diagram-stage">
+    <svg class="diagram-svg" viewBox="0 0 680 328" role="img" aria-label="Verifiable Credential architecture diagram">
+      <defs>
+        <marker id="lumi-caret-active" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <g class="edge-group is-active" id="edge-1">
+        <path class="edge-line" d="M 110 112 L 110 162" /><path class="edge-line" d="M 110 198 L 110 246 Q 110 262 126 262 L 192 262" marker-end="url(#lumi-caret-active)" />
+        <path class="edge-pulse" d="M 110 112 L 110 246 Q 110 262 126 262 L 192 262" />
+        <rect class="edge-pill-bg" x="48" y="170" width="124" height="20" rx="10" />
+        <text x="110" y="184" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">PubKey + Schema</text>
+      </g>
+      <g class="edge-group" id="edge-2">
+        <path class="edge-line" d="M 164 112 L 164 140 Q 164 156 180 156 L 184 156" /><path class="edge-line" d="M 272 156 L 276 156 Q 292 156 292 140 L 292 112" marker-end="url(#lumi-caret-active)" />
+        <path class="edge-pulse" d="M 164 112 L 164 140 Q 164 156 180 156 L 276 156 Q 292 156 292 140 L 292 112" />
+        <rect class="edge-pill-bg" x="188" y="146" width="80" height="20" rx="10" />
+        <text x="228" y="160" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Issue VC</text>
+      </g>
+      <g class="edge-group" id="edge-3">
+        <path class="edge-line" d="M 516 112 L 516 128 Q 516 144 500 144 L 496 144" /><path class="edge-line" d="M 404 144 L 400 144 Q 384 144 384 128 L 384 112" marker-end="url(#lumi-caret-active)" />
+        <path class="edge-pulse" d="M 516 112 L 516 128 Q 516 144 500 144 L 400 144 Q 384 144 384 128 L 384 112" />
+        <rect class="edge-pill-bg" x="408" y="134" width="84" height="20" rx="10" />
+        <text x="450" y="148" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Req + Nonce</text>
+      </g>
+      <g class="edge-group" id="edge-4">
+        <path class="edge-line" d="M 340 112 L 340 172 Q 340 188 356 188 L 386 188" /><path class="edge-line" d="M 494 188 L 520 188 Q 536 188 536 172 L 536 112" marker-end="url(#lumi-caret-active)" />
+        <path class="edge-pulse" d="M 340 112 L 340 172 Q 340 188 356 188 L 520 188 Q 536 188 536 172 L 536 112" />
+        <rect class="edge-pill-bg" x="390" y="178" width="100" height="20" rx="10" />
+        <text x="440" y="192" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Present VP</text>
+      </g>
+      <g class="edge-group" id="edge-5">
+        <path class="edge-line" d="M 488 262 L 554 262 Q 570 262 570 246 L 570 198" /><path class="edge-line" d="M 570 162 L 570 112" marker-end="url(#lumi-caret-active)" />
+        <path class="edge-pulse" d="M 488 262 L 554 262 Q 570 262 570 246 L 570 112" />
+        <rect class="edge-pill-bg" x="514" y="170" width="112" height="20" rx="10" />
+        <text x="570" y="184" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface)">Fetch PubKey</text>
+      </g>
+
+      <g class="arch-node is-active is-selected" id="node-issuer" data-node="issuer" role="button" tabindex="0">
+        <rect class="node-box" x="16" y="20" width="188" height="84" rx="40" />
+        <text x="110" y="56" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Issuer</text>
+        <text x="110" y="76" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Signs &amp; binds VC</text>
+      </g>
+      <g class="arch-node" id="node-holder" data-node="holder" role="button" tabindex="0">
+        <rect class="node-box" x="244" y="20" width="192" height="84" rx="40" />
+        <text x="340" y="56" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Holder Wallet</text>
+        <text x="340" y="76" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Filters &amp; signs VP</text>
+      </g>
+      <g class="arch-node" id="node-verifier" data-node="verifier" role="button" tabindex="0">
+        <rect class="node-box" x="476" y="20" width="188" height="84" rx="40" />
+        <text x="570" y="56" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Verifier</text>
+        <text x="570" y="76" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Checks proofs</text>
+      </g>
+      <g class="arch-node is-active" id="node-registry" data-node="registry" role="button" tabindex="0">
+        <rect class="node-box" x="200" y="220" width="280" height="84" rx="40" />
+        <text x="340" y="256" text-anchor="middle" font-family="var(--ff-sans)" font-size="15" fill="var(--on-surface)">Verifiable Data Registry</text>
+        <text x="340" y="276" text-anchor="middle" font-family="var(--ff-mono)" font-size="13" font-style="italic" fill="var(--on-surface-variant)">Public keys &amp; schemas</text>
+      </g>
+    </svg>
+  </section>
+
+  <div class="inspector-grid">
+    <section class="payload-panel">
+      <div class="panel-header">
+        <h3 class="panel-title">Artifact Payload</h3>
+        <span class="artifact-badge" id="artifact-type">Registry Record</span>
+      </div>
+      <div class="sd-toggle-bar" id="sd-toggle-bar">
+        <span>Selective Filter: preview Claim B</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="toggle-claim-b">
+          <span id="toggle-claim-b-label">Hidden</span>
+        </label>
+      </div>
+      <div class="dual-check-box" id="dual-check-box">
+        <p class="check-line" id="check-line-1">Check 1 (Inner): Issuer Proof validates Claim A + Holder Public Key</p>
+        <p class="check-line" id="check-line-2">Check 2 (Outer): Holder Proof validates Challenge via Holder Public Key</p>
+      </div>
+      <div class="payload-list">
+        <div class="payload-row state-pending" id="row-claims">
+          <div class="payload-field-info">
+            <span class="payload-field-name">Claims Set</span>
+            <div class="claims-chips">
+              <span class="claim-tag" id="chip-claim-a">Claim A</span>
+              <span class="claim-tag" id="chip-claim-b">Claim B</span>
+              <span class="claim-tag" id="chip-claim-c">Claim C</span>
+            </div>
+          </div>
+          <span class="status-pill" id="status-claims">Pending</span>
+        </div>
+        <div class="payload-row state-pending" id="row-holder-pk">
+          <div class="payload-field-info"><span class="payload-field-name">Holder Public Key</span><span class="payload-field-val" id="val-holder-pk">Not yet bound</span></div>
+          <span class="status-pill" id="status-holder-pk">Pending</span>
+        </div>
+        <div class="payload-row state-pending" id="row-issuer-proof">
+          <div class="payload-field-info"><span class="payload-field-name">Issuer Proof</span><span class="payload-field-val" id="val-issuer-proof">Awaiting issuance</span></div>
+          <span class="status-pill" id="status-issuer-proof">Pending</span>
+        </div>
+        <div class="payload-row state-pending" id="row-challenge">
+          <div class="payload-field-info"><span class="payload-field-name">Verifier Challenge</span><span class="payload-field-val" id="val-challenge">Not yet requested</span></div>
+          <span class="status-pill" id="status-challenge">Pending</span>
+        </div>
+        <div class="payload-row state-pending" id="row-holder-proof">
+          <div class="payload-field-info"><span class="payload-field-name">Holder Proof</span><span class="payload-field-val" id="val-holder-proof">Not yet signed</span></div>
+          <span class="status-pill" id="status-holder-proof">Pending</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="node-panel">
+      <div class="panel-header">
+        <h3 class="panel-title" id="node-title">Issuer</h3>
+        <span class="artifact-badge" id="node-badge">Active in Step 1</span>
+      </div>
+      <p class="node-role-label" id="node-role"></p>
+      <div class="node-knowledge-box">
+        <p class="node-section-title">What this node knows at Step <span id="node-step-num">1</span></p>
+        <p class="node-body-text" id="node-knowledge"></p>
+      </div>
+      <p class="node-hint">Click any node in the diagram to inspect its role and state.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const STEPS = {
+  1: { title: '1. Registry Setup', desc: 'Issuer publishes its Issuer Public Key and Credential Schema to the Verifiable Data Registry.', artifactType: 'Registry Record', activeNodes: ['issuer', 'registry'], defaultNode: 'issuer',
+    fields: { claims: { state: 'pending', label: 'Schema only', chipStates: ['pending', 'pending', 'pending'] }, holderPk: { state: 'pending', label: 'Pending', val: 'Not yet bound' }, issuerProof: { state: 'pending', label: 'Pending', val: 'Issuer Public Key published to Registry' }, challenge: { state: 'pending', label: 'Pending', val: 'Not yet requested' }, holderProof: { state: 'pending', label: 'Pending', val: 'Not yet signed' } } },
+  2: { title: '2. Issuance & Holder Binding', desc: 'Issuer packages Claims [A, B, C] + Holder Public Key and seals them with Issuer Proof into a Verifiable Credential (VC).', artifactType: 'Verifiable Credential (VC)', activeNodes: ['issuer', 'holder'], defaultNode: 'holder',
+    fields: { claims: { state: 'sealed', label: 'Sealed', chipStates: ['sealed', 'sealed', 'sealed'] }, holderPk: { state: 'sealed', label: 'Sealed', val: 'Bound inside VC payload' }, issuerProof: { state: 'sealed', label: 'Sealed', val: 'Signed by Issuer Private Key' }, challenge: { state: 'pending', label: 'Pending', val: 'Not yet requested' }, holderProof: { state: 'pending', label: 'Pending', val: 'Not yet signed' } } },
+  3: { title: '3. Presentation Request', desc: 'Verifier sends a presentation request to Holder Wallet asking only for Claim A along with a fresh one-time Challenge.', artifactType: 'Presentation Request', activeNodes: ['verifier', 'holder'], defaultNode: 'verifier',
+    fields: { claims: { state: 'sealed', label: 'Claim A requested', chipStates: ['revealed', 'sealed', 'sealed'] }, holderPk: { state: 'sealed', label: 'Sealed', val: 'Held inside VC in Wallet' }, issuerProof: { state: 'sealed', label: 'Sealed', val: 'Held inside VC in Wallet' }, challenge: { state: 'revealed', label: 'Revealed', val: 'Fresh one-time nonce from Verifier' }, holderProof: { state: 'pending', label: 'Pending', val: 'Awaiting Holder signature' } } },
+  4: { title: '4. Selective Disclosure & VP', desc: 'Holder Wallet filters the VC to reveal only requested claims, attaches the Challenge, and signs the outer envelope with Holder Private Key.', artifactType: 'Verifiable Presentation (VP)', activeNodes: ['holder', 'verifier'], defaultNode: 'holder',
+    fields: { claims: { state: 'revealed', label: 'Filtered', chipStates: ['revealed', 'hidden', 'hidden'] }, holderPk: { state: 'revealed', label: 'Revealed', val: 'Included for Holder Binding check' }, issuerProof: { state: 'sealed', label: 'Sealed', val: 'Inner proof preserved intact' }, challenge: { state: 'revealed', label: 'Revealed', val: 'Embedded in outer VP envelope' }, holderProof: { state: 'sealed', label: 'Sealed', val: 'Outer envelope signed by Holder Private Key' } } },
+  5: { title: '5. Dual-Check Verification', desc: 'Verifier fetches Issuer Public Key from the Registry and validates both the inner Issuer Proof and the outer Holder Proof.', artifactType: 'Verified Presentation', activeNodes: ['registry', 'verifier'], defaultNode: 'verifier',
+    fields: { claims: { state: 'verified', label: 'Verified', chipStates: ['verified', 'hidden', 'hidden'] }, holderPk: { state: 'verified', label: 'Verified', val: 'Matched across inner & outer proofs' }, issuerProof: { state: 'verified', label: 'Verified', val: 'Valid against Registry Issuer Public Key' }, challenge: { state: 'verified', label: 'Verified', val: 'Fresh nonce confirmed (prevents replay)' }, holderProof: { state: 'verified', label: 'Verified', val: 'Valid against bound Holder Public Key' } } }
+};
+const NODES = {
+  issuer: { name: 'Issuer', role: 'Trusted authority that asserts claims about a subject and cryptographically signs credentials.', knowledge: { 1: 'Generates or holds its Issuer Key Pair and publishes the Issuer Public Key and Credential Schema to the Verifiable Data Registry.', 2: 'Knows Claims A, B, and C plus the Holder Public Key. Seals them with Issuer Proof and transmits the VC to the Holder Wallet.', 3: 'Offline and uninvolved. Does not learn that the Verifier is requesting a presentation.', 4: 'Offline and uninvolved. Cannot track which claims the Holder chooses to disclose or to whom.', 5: 'Offline and uninvolved. Verification happens without contacting the Issuer.' } },
+  holder: { name: 'Holder Wallet', role: 'User-controlled agent that stores credentials, holds the Holder Private Key, and derives selective presentations.', knowledge: { 1: 'Holds its own Holder Key Pair (Private Key stays local; Public Key is ready for binding). No credential received yet.', 2: 'Receives and stores the complete Verifiable Credential containing Claims A, B, C, Holder Public Key, and Issuer Proof.', 3: 'Receives the Verifier request asking only for Claim A and captures the fresh one-time Challenge.', 4: 'Runs the VC through a Selective Filter, keeping unrequested claims hidden, wraps the result with the Challenge, and signs the VP with Holder Private Key.', 5: 'Has transmitted the Verifiable Presentation. Retains the original full VC and Holder Private Key privately.' } },
+  verifier: { name: 'Verifier', role: 'Relying party that requests specific claims, issues a replay-preventing challenge, and verifies cryptographic proofs.', knowledge: { 1: 'No interaction yet. Can read public keys and schemas from the Verifiable Data Registry when needed.', 2: 'Uninvolved in issuance. Does not see the Verifiable Credential or any of its claims.', 3: 'Generates a fresh one-time Challenge and sends a minimal request asking only for Claim A.', 4: 'Receives the Verifiable Presentation containing only disclosed claims, Holder Public Key, Challenge, and both proofs.', 5: 'Fetches Issuer Public Key from the Registry. Runs Check 1 (Inner Issuer Proof) and Check 2 (Outer Holder Proof) to trust the disclosed claims.' } },
+  registry: { name: 'Verifiable Data Registry', role: 'Shared, tamper-evident lookup layer for public keys, schemas, and identifiers (e.g., did:web on GitHub Pages).', knowledge: { 1: 'Records the Issuer Public Key and Credential Schema published by the Issuer.', 2: 'Stores only public metadata. Never sees personal claims, the VC, or the Holder.', 3: 'Stores only public metadata. Never sees the presentation request or Challenge.', 4: 'Stores only public metadata. Never sees the Verifiable Presentation.', 5: 'Serves the Issuer Public Key to the Verifier so Check 1 can be executed independently.' } }
+};
+const state = { step: 1, selectedNode: 'issuer', revealClaimB: false };
+function setStatusPill(el, statusType, text) { el.textContent = text; el.className = 'status-pill' + (statusType !== 'pending' ? ' is-' + statusType : ''); }
+function setClaimChip(el, name, mode) {
+  el.className = 'claim-tag' + (mode && mode !== 'pending' && mode !== 'sealed' ? ' tag-' + mode : '');
+  el.textContent = mode && mode !== 'pending' ? `${name} (${mode})` : name;
+}
+function updateViz() {
+  const stepData = STEPS[state.step];
+  document.querySelectorAll('.step-tabs [role="tab"]').forEach(b => {
+    const active = Number(b.dataset.step) === state.step;
+    b.classList.toggle('is-selected', active); b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.getElementById('btn-prev').disabled = state.step <= 1;
+  document.getElementById('btn-next').disabled = state.step >= 5;
+  document.getElementById('toggle-claim-b').checked = state.revealClaimB;
+  document.getElementById('toggle-claim-b-label').textContent = state.revealClaimB ? 'Revealed' : 'Hidden';
+  document.getElementById('step-title').textContent = stepData.title;
+  document.getElementById('step-desc').textContent = stepData.desc;
+  for (let i = 1; i <= 5; i++) document.getElementById('edge-' + i).classList.toggle('is-active', i === state.step);
+  Object.keys(NODES).forEach(k => {
+    const n = document.getElementById('node-' + k);
+    n.classList.toggle('is-active', stepData.activeNodes.includes(k));
+    n.classList.toggle('is-selected', state.selectedNode === k);
+  });
+  document.getElementById('artifact-type').textContent = stepData.artifactType;
+  document.getElementById('sd-toggle-bar').classList.toggle('is-visible', state.step === 4);
+  document.getElementById('dual-check-box').classList.toggle('is-visible', state.step === 5);
+  const f = stepData.fields, chips = f.claims.chipStates.slice();
+  if (state.step === 4 && state.revealClaimB) chips[1] = 'revealed';
+  if (state.step === 5 && state.revealClaimB) chips[1] = 'verified';
+  document.getElementById('row-claims').classList.toggle('state-pending', f.claims.state === 'pending');
+  setClaimChip(document.getElementById('chip-claim-a'), 'Claim A', chips[0]);
+  setClaimChip(document.getElementById('chip-claim-b'), 'Claim B', chips[1]);
+  setClaimChip(document.getElementById('chip-claim-c'), 'Claim C', chips[2]);
+  setStatusPill(document.getElementById('status-claims'), f.claims.state, f.claims.label);
+  [['holder-pk', f.holderPk], ['issuer-proof', f.issuerProof], ['challenge', f.challenge], ['holder-proof', f.holderProof]].forEach(([id, d]) => {
+    document.getElementById('row-' + id).classList.toggle('state-pending', d.state === 'pending');
+    document.getElementById('val-' + id).textContent = d.val;
+    setStatusPill(document.getElementById('status-' + id), d.state, d.label);
+  });
+  if (state.step === 5) document.getElementById('check-line-1').textContent = `Check 1 (Inner): Issuer Proof validates ${state.revealClaimB ? 'Claim A + Claim B' : 'Claim A'} + Holder Public Key`;
+  const info = NODES[state.selectedNode];
+  document.getElementById('node-title').textContent = info.name;
+  document.getElementById('node-badge').textContent = stepData.activeNodes.includes(state.selectedNode) ? `Active in Step ${state.step}` : `Idle in Step ${state.step}`;
+  document.getElementById('node-role').textContent = info.role;
+  document.getElementById('node-step-num').textContent = String(state.step);
+  document.getElementById('node-knowledge').textContent = info.knowledge[state.step];
+}
+function goToStep(s) { state.step = Math.max(1, Math.min(5, s)); state.selectedNode = STEPS[state.step].defaultNode; updateViz(); }
+document.querySelectorAll('.step-tabs [role="tab"]').forEach(b => b.addEventListener('click', () => goToStep(Number(b.dataset.step))));
+document.getElementById('btn-prev').addEventListener('click', () => goToStep(state.step - 1));
+document.getElementById('btn-next').addEventListener('click', () => goToStep(state.step + 1));
+document.getElementById('toggle-claim-b').addEventListener('change', e => { state.revealClaimB = e.target.checked; updateViz(); });
+document.querySelectorAll('.arch-node').forEach(n => n.addEventListener('click', () => { state.selectedNode = n.dataset.node; updateViz(); }));
+updateViz();
+</script>
+</body>
+</html>
