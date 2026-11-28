@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifiable Credentials to Presentation Flow</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+    :root {
+      color-scheme: light;
+      --ff-sans: 'Google Sans Flex', 'Segoe UI', system-ui, sans-serif;
+      --ff-mono: 'Google Sans Code', ui-monospace, monospace;
+      --surface: #fdfcfc;
+      --surface-dim: #f2f0f0;
+      --surface-bright: #ffffff;
+      --surface-container: #f2f0f0;
+      --surface-container-high: #e6e6e6;
+      --on-surface: #0f172a;
+      --on-surface-variant: rgba(15, 23, 42, 0.65);
+      --on-surface-low: rgba(15, 23, 42, 0.1);
+      --primary: #3186ff;
+      --accent: #9dd2ff;
+      --accent-container: #dcf1ff;
+      --positive: #008052;
+      --positive-container: #daf9d4;
+      --error: #de2d29;
+      --error-container: #ffdeec;
+      --outline: #94a3b8;
+      --stroke-default: #e2e8f0;
+      --r-container: 28px;
+      --r-l: 22px;
+      --r-m: 14px;
+      --r-full: 999px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 8px; background: var(--surface); color: var(--on-surface); font-family: var(--ff-sans); -webkit-font-smoothing: antialiased; }
+    .widget-container { width: 100%; max-width: 708px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .stage-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .stage-tabs, .stage-step-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .step-counter { font-family: var(--ff-mono); font-size: 13px; color: var(--on-surface-variant); min-width: 36px; text-align: center; }
+    button { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 14px; font-family: var(--ff-sans); font-size: 13px; font-weight: 500; color: var(--on-surface); background: var(--surface-bright); border: 1px solid var(--stroke-default); border-radius: 999px; cursor: pointer; }
+    button:hover { background: var(--surface-container-high); }
+    button.is-selected { background: var(--accent-container); border-color: var(--primary); font-weight: 600; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .diagram-card { background: var(--surface-bright); border: 1px solid var(--stroke-default); border-radius: var(--r-container); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    #flow-svg text { stroke: none; paint-order: fill; user-select: none; }
+    .svg-node, .svg-edge, .svg-pill { transition: opacity 240ms ease; }
+    .svg-node.is-dimmed, .svg-edge.is-dimmed, .svg-pill.is-dimmed { opacity: 0.3; }
+    .svg-node > rect { transition: fill 240ms ease, stroke 240ms ease; }
+    .svg-node.is-focal > rect { fill: var(--accent-container); stroke: var(--primary); stroke-width: 1.5; }
+    .svg-node.is-alert > rect { fill: var(--error-container); stroke: var(--error); stroke-width: 1.5; }
+    .stage-caption-row { padding-inline: 6px; font-size: 13.5px; color: var(--on-surface-variant); }
+    .vc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .vc-grid { grid-template-columns: minmax(0, 1fr); } }
+    .vc-card { background: var(--surface-bright); border: 1px solid var(--stroke-default); border-radius: var(--r-l); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .vc-card-header { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: 15px; }
+    .vc-meta-line { font-family: var(--ff-mono); font-size: 11.5px; font-weight: 400; color: var(--on-surface-variant); }
+    .claim-list { display: flex; flex-direction: column; gap: 6px; }
+    .claim-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: var(--r-m); background: var(--surface-dim); }
+    .claim-row.is-blinded { opacity: 0.58; }
+    .claim-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .claim-label-line { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+    .claim-val { font-family: var(--ff-mono); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .claim-row.is-blinded .claim-val { color: var(--on-surface-variant); font-style: italic; }
+    .req-tag { font-family: var(--ff-mono); font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--surface-bright); color: var(--on-surface-variant); }
+    .req-tag.is-missing { background: var(--error-container); color: var(--error); }
+    .output-deck { background: var(--surface-dim); border: 1px solid var(--stroke-default); border-radius: var(--r-container); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .output-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 16px; font-weight: 600; }
+    .status-pill { font-family: var(--ff-mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--positive-container); color: var(--positive); }
+    .status-pill.is-fail { background: var(--error-container); color: var(--error); }
+    .status-pill.is-neutral { background: var(--surface-bright); color: var(--on-surface-variant); }
+    .stage-panel { display: none; flex-direction: column; gap: 10px; }
+    .stage-panel.is-visible { display: flex; }
+    .kv-grid, .checks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 520px) { .kv-grid, .checks-grid { grid-template-columns: minmax(0, 1fr); } }
+    .kv-item, .check-item { background: var(--surface-bright); border-radius: var(--r-m); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+    .check-item { flex-direction: row; align-items: center; justify-content: space-between; }
+    .check-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 500; }
+    .kv-label { font-size: 12px; color: var(--on-surface-variant); }
+    .kv-value { font-family: var(--ff-mono); font-size: 12.5px; word-break: break-word; }
+    .check-badge { font-family: var(--ff-mono); font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--positive-container); color: var(--positive); }
+    .resolved-table-wrap { background: var(--surface-bright); border-radius: var(--r-l); padding: 10px 14px; overflow-x: auto; }
+    .resolved-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .resolved-table th { text-align: start; font-weight: 500; color: var(--on-surface-variant); padding: 6px 8px; border-bottom: 1px solid var(--on-surface-low); }
+    .resolved-table td { padding: 6px 8px; border-bottom: 1px solid var(--on-surface-low); }
+    .resolved-table tr:last-child td { border-bottom: none; }
+    .resolved-val { font-family: var(--ff-mono); }
+    .resolved-row.is-blinded .resolved-val { color: var(--on-surface-variant); font-style: italic; }
+    .resolved-row.is-missing-req td { color: var(--error); }
+  </style>
+</head>
+<body>
+  <div class="widget-container">
+    <div class="stage-nav-bar">
+      <div class="stage-tabs" role="tablist">
+        <button type="button" class="is-selected" role="tab" aria-selected="true" data-step="1">1. Source VCs</button>
+        <button type="button" role="tab" aria-selected="false" data-step="2">2. Selective Disclosure</button>
+        <button type="button" role="tab" aria-selected="false" data-step="3">3. Bundle &amp; Sign VP</button>
+        <button type="button" role="tab" aria-selected="false" data-step="4">4. Verifier Resolution</button>
+      </div>
+      <div class="stage-step-controls">
+        <button type="button" id="btn-prev">Prev</button>
+        <span id="step-counter" class="step-counter">1 / 4</span>
+        <button type="button" id="btn-next">Next</button>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <svg id="flow-svg" viewBox="0 0 680 296" role="img" style="width:100%;max-width:680px;height:auto;display:block;margin:0 auto;">
+        <defs>
+          <marker id="lumi-caret" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+            <path d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <g id="edge-vc1-vp" class="svg-edge"><line x1="196" y1="60" x2="220" y2="60" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/><path d="M 304 60 L 314 60 Q 330 60 330 76 L 330 98" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/></g>
+        <g id="edge-vc2-vp" class="svg-edge"><line x1="196" y1="236" x2="220" y2="236" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4"/><path d="M 304 236 L 314 236 Q 330 236 330 220 L 330 198" fill="none" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/></g>
+        <g id="edge-vp-ver" class="svg-edge"><line x1="424" y1="148" x2="484" y2="148" stroke="var(--on-surface)" stroke-width="1.3" stroke-dasharray="0 4" marker-end="url(#lumi-caret)"/></g>
+        <g id="pill-vc1" class="svg-pill"><rect x="220" y="50" width="84" height="20" rx="10" fill="var(--surface-dim)"/><text x="262" y="64" fill="var(--on-surface)" font-size="13" font-style="italic" font-family="var(--ff-mono)" text-anchor="middle">Selective</text></g>
+        <g id="pill-vc2" class="svg-pill"><rect x="220" y="226" width="84" height="20" rx="10" fill="var(--surface-dim)"/><text x="262" y="240" fill="var(--on-surface)" font-size="13" font-style="italic" font-family="var(--ff-mono)" text-anchor="middle">Selective</text></g>
+        <g id="node-vc1" class="svg-node is-focal" transform="translate(16, 18)"><rect width="172" height="84" rx="36" fill="var(--surface-dim)" stroke="var(--outline)"/><text x="86" y="34" fill="var(--on-surface)" font-size="15" font-family="var(--ff-sans)" text-anchor="middle">VC 1: National ID</text><text id="svg-vc1-sub" x="86" y="54" fill="var(--on-surface)" font-size="13" font-style="italic" font-family="var(--ff-mono)" text-anchor="middle">Gov · 2/4 shown</text></g>
+        <g id="node-vc2" class="svg-node is-focal" transform="translate(16, 194)"><rect width="172" height="84" rx="36" fill="var(--surface-dim)" stroke="var(--outline)"/><text x="86" y="34" fill="var(--on-surface)" font-size="15" font-family="var(--ff-sans)" text-anchor="middle">VC 2: Uni Degree</text><text id="svg-vc2-sub" x="86" y="54" fill="var(--on-surface)" font-size="13" font-style="italic" font-family="var(--ff-mono)" text-anchor="middle">Uni · 2/4 shown</text></g>
+        <g id="node-vp" class="svg-node is-dimmed" transform="translate(244, 106)"><rect width="172" height="84" rx="36" fill="var(--surface-container)" stroke="var(--outline)"/><text x="86" y="34" fill="var(--on-surface)" font-size="15" font-family="var(--ff-sans)" text-anchor="middle">VP Envelope</text><text id="svg-vp-sub" x="86" y="54" fill="var(--on-surface)" font-size="13" font-style="italic" font-family="var(--ff-mono)" text-anchor="middle">Holder Sig + Nonce</text></g>
+        <g id="node-ver" class="svg-node is-dimmed" transform="translate(492, 106)"><rect width="172" height="84" rx="36" fill="var(--surface-dim)" stroke="var(--outline)"/><text x="86" y="34" fill="var(--on-surface)" font-size="15" font-family="var(--ff-sans)" text-anchor="middle">Verifier</text><text id="svg-ver-sub" x="86" y="54" fill="var(--on-surface)" font-size="13" font-style="italic" font-family="var(--ff-mono)" text-anchor="middle">4/4 checks · Pass</text></g>
+      </svg>
+      <div class="stage-caption-row"><span id="stage-summary"></span></div>
+    </div>
+
+    <div class="vc-grid">
+      <div class="vc-card">
+        <div class="vc-card-header"><span>VC 1: National ID</span><span class="vc-meta-line">Issuer: Gov Issuer · Key: did:key:holder_0x7A</span></div>
+        <div class="claim-list">
+          <div class="claim-row" data-claim-row="ageOver18"><div class="claim-info"><div class="claim-label-line"><span>Age Over 18</span><span class="req-tag" data-req-tag="ageOver18">Required</span></div><span class="claim-val" data-claim-val="ageOver18">Yes</span></div><input type="checkbox" data-claim="ageOver18" checked></div>
+          <div class="claim-row" data-claim-row="fullName"><div class="claim-info"><div class="claim-label-line"><span>Full Name</span></div><span class="claim-val" data-claim-val="fullName">Alex Rivera</span></div><input type="checkbox" data-claim="fullName" checked></div>
+          <div class="claim-row is-blinded" data-claim-row="nationalId"><div class="claim-info"><div class="claim-label-line"><span>National ID</span></div><span class="claim-val" data-claim-val="nationalId">[BLINDED / HIDDEN]</span></div><input type="checkbox" data-claim="nationalId"></div>
+          <div class="claim-row is-blinded" data-claim-row="address"><div class="claim-info"><div class="claim-label-line"><span>Address</span></div><span class="claim-val" data-claim-val="address">[BLINDED / HIDDEN]</span></div><input type="checkbox" data-claim="address"></div>
+        </div>
+      </div>
+
+      <div class="vc-card">
+        <div class="vc-card-header"><span>VC 2: University Degree</span><span class="vc-meta-line">Issuer: Uni Issuer · Key: did:key:holder_0x7A</span></div>
+        <div class="claim-list">
+          <div class="claim-row" data-claim-row="degree"><div class="claim-info"><div class="claim-label-line"><span>Degree</span><span class="req-tag" data-req-tag="degree">Required</span></div><span class="claim-val" data-claim-val="degree">BTech AI</span></div><input type="checkbox" data-claim="degree" checked></div>
+          <div class="claim-row" data-claim-row="university"><div class="claim-info"><div class="claim-label-line"><span>University</span></div><span class="claim-val" data-claim-val="university">Kathmandu Univ</span></div><input type="checkbox" data-claim="university" checked></div>
+          <div class="claim-row is-blinded" data-claim-row="gpa"><div class="claim-info"><div class="claim-label-line"><span>GPA</span></div><span class="claim-val" data-claim-val="gpa">[BLINDED / HIDDEN]</span></div><input type="checkbox" data-claim="gpa"></div>
+          <div class="claim-row is-blinded" data-claim-row="studentId"><div class="claim-info"><div class="claim-label-line"><span>Student ID</span></div><span class="claim-val" data-claim-val="studentId">[BLINDED / HIDDEN]</span></div><input type="checkbox" data-claim="studentId"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="output-deck">
+      <div class="output-header">
+        <span id="output-title">Holder Wallet &amp; Verifier Request</span>
+        <span id="output-status-pill" class="status-pill is-neutral">Required: 2/2 Disclosed</span>
+      </div>
+      <div id="panel-wallet" class="stage-panel is-visible">
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">Verifier Required Claims</span><span class="kv-value">ageOver18 (VC 1), degree (VC 2)</span></div>
+          <div class="kv-item"><span class="kv-label">One-Time Verifier Challenge</span><span class="kv-value">nonce_8f3a</span></div>
+          <div class="kv-item"><span class="kv-label">Shared Holder Public Key</span><span class="kv-value">did:key:holder_0x7A</span></div>
+          <div class="kv-item"><span class="kv-label">Issuer Proofs Status</span><span class="kv-value">Gov Sig + Uni Sig Valid (Selective)</span></div>
+        </div>
+      </div>
+      <div id="panel-vp" class="stage-panel">
+        <div class="kv-grid">
+          <div class="kv-item"><span class="kv-label">Outer Holder Signature</span><span class="kv-value">proof:ed25519(holder_0x7A, nonce_8f3a)</span></div>
+          <div class="kv-item"><span class="kv-label">Bound Challenge Nonce</span><span class="kv-value">nonce_8f3a</span></div>
+          <div class="kv-item"><span class="kv-label">Bundled VC 1 (National ID)</span><span id="vp-vc1-summary" class="kv-value"></span></div>
+          <div class="kv-item"><span class="kv-label">Bundled VC 2 (Uni Degree)</span><span id="vp-vc2-summary" class="kv-value"></span></div>
+        </div>
+      </div>
+      <div id="panel-verifier" class="stage-panel">
+        <div class="checks-grid">
+          <div class="check-item"><div class="check-text"><span>Outer Holder Proof + Challenge</span><span class="vc-meta-line">nonce_8f3a verified</span></div><span class="check-badge">PASS</span></div>
+          <div class="check-item"><div class="check-text"><span>Gov Issuer Proof (VC 1)</span><span class="vc-meta-line">Selective disclosure valid</span></div><span class="check-badge">PASS</span></div>
+          <div class="check-item"><div class="check-text"><span>Uni Issuer Proof (VC 2)</span><span class="vc-meta-line">Selective disclosure valid</span></div><span class="check-badge">PASS</span></div>
+          <div class="check-item"><div class="check-text"><span>Cross-VC Holder Binding</span><span class="vc-meta-line">did:key:holder_0x7A match</span></div><span class="check-badge">PASS</span></div>
+        </div>
+        <div class="resolved-table-wrap">
+          <table class="resolved-table">
+            <thead><tr><th>Source</th><th>Claim</th><th>Verifier View</th><th>Requirement</th></tr></thead>
+            <tbody>
+              <tr class="resolved-row" data-res-row="ageOver18"><td>VC 1</td><td>Age Over 18</td><td class="resolved-val" data-res-val="ageOver18"></td><td data-res-req="ageOver18"></td></tr>
+              <tr class="resolved-row" data-res-row="fullName"><td>VC 1</td><td>Full Name</td><td class="resolved-val" data-res-val="fullName"></td><td data-res-req="fullName"></td></tr>
+              <tr class="resolved-row" data-res-row="nationalId"><td>VC 1</td><td>National ID</td><td class="resolved-val" data-res-val="nationalId"></td><td data-res-req="nationalId"></td></tr>
+              <tr class="resolved-row" data-res-row="address"><td>VC 1</td><td>Address</td><td class="resolved-val" data-res-val="address"></td><td data-res-req="address"></td></tr>
+              <tr class="resolved-row" data-res-row="degree"><td>VC 2</td><td>Degree</td><td class="resolved-val" data-res-val="degree"></td><td data-res-req="degree"></td></tr>
+              <tr class="resolved-row" data-res-row="university"><td>VC 2</td><td>University</td><td class="resolved-val" data-res-val="university"></td><td data-res-req="university"></td></tr>
+              <tr class="resolved-row" data-res-row="gpa"><td>VC 2</td><td>GPA</td><td class="resolved-val" data-res-val="gpa"></td><td data-res-req="gpa"></td></tr>
+              <tr class="resolved-row" data-res-row="studentId"><td>VC 2</td><td>Student ID</td><td class="resolved-val" data-res-val="studentId"></td><td data-res-req="studentId"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const CLAIM_META = {
+      ageOver18: { value: 'Yes', required: true }, fullName: { value: 'Alex Rivera', required: false },
+      nationalId: { value: 'ID-994821', required: false }, address: { value: '42 Cedar St', required: false },
+      degree: { value: 'BTech AI', required: true }, university: { value: 'Kathmandu Univ', required: false },
+      gpa: { value: '3.6 / 4.0', required: false }, studentId: { value: 'KU-2026-08', required: false }
+    };
+    const STAGE_SUMMARIES = {
+      1: 'Step 1: Both source credentials sit intact in the Holder Wallet with Issuer Signatures and shared Holder Public Key.',
+      2: 'Step 2: Toggle switches below selectively blind attributes into cryptographic placeholders while keeping Issuer Proofs valid.',
+      3: 'Step 3: Both filtered VCs and Verifier Challenge (nonce_8f3a) are bundled into one VP Envelope signed by the Holder.',
+      4: 'Step 4: The Verifier unpacks the VP, runs 4 cryptographic checks, and inspects only the disclosed claims.'
+    };
+    const state = { step: 1, claims: { ageOver18: true, fullName: true, nationalId: false, address: false, degree: true, university: true, gpa: false, studentId: false } };
+    const tabButtons = Array.from(document.querySelectorAll('.stage-tabs [role="tab"]'));
+    const claimSwitches = Array.from(document.querySelectorAll('input[data-claim]'));
+    function updateViz() {
+      const s = state.step;
+      tabButtons.forEach(b => { const a = Number(b.dataset.step) === s; b.classList.toggle('is-selected', a); b.setAttribute('aria-selected', a ? 'true' : 'false'); });
+      document.getElementById('step-counter').textContent = `${s} / 4`;
+      document.getElementById('btn-prev').disabled = s <= 1;
+      document.getElementById('btn-next').disabled = s >= 4;
+      const vc1Shown = ['ageOver18','fullName','nationalId','address'].filter(k => state.claims[k]).length;
+      const vc2Shown = ['degree','university','gpa','studentId'].filter(k => state.claims[k]).length;
+      const reqMissing = !state.claims.ageOver18 || !state.claims.degree;
+      const reqMet = (state.claims.ageOver18 ? 1 : 0) + (state.claims.degree ? 1 : 0);
+      document.getElementById('svg-vc1-sub').textContent = `Gov · ${vc1Shown}/4 shown`;
+      document.getElementById('svg-vc2-sub').textContent = `Uni · ${vc2Shown}/4 shown`;
+      document.getElementById('svg-vp-sub').textContent = `${vc1Shown + vc2Shown} claims + Nonce`;
+      document.getElementById('svg-ver-sub').textContent = reqMissing ? 'Missing Required' : '4/4 checks · Pass';
+      document.getElementById('node-vc1').classList.toggle('is-focal', s <= 2);
+      document.getElementById('node-vc2').classList.toggle('is-focal', s <= 2);
+      document.getElementById('node-vp').classList.toggle('is-focal', s === 3);
+      document.getElementById('node-vp').classList.toggle('is-dimmed', s < 3);
+      document.getElementById('node-ver').classList.toggle('is-focal', s === 4 && !reqMissing);
+      document.getElementById('node-ver').classList.toggle('is-alert', s === 4 && reqMissing);
+      document.getElementById('node-ver').classList.toggle('is-dimmed', s < 4);
+      ['edge-vc1-vp','edge-vc2-vp','pill-vc1','pill-vc2'].forEach(id => document.getElementById(id).classList.toggle('is-dimmed', s < 2));
+      document.getElementById('edge-vp-ver').classList.toggle('is-dimmed', s < 4);
+      document.getElementById('stage-summary').textContent = STAGE_SUMMARIES[s];
+      Object.keys(CLAIM_META).forEach(k => {
+        const m = CLAIM_META[k], d = Boolean(state.claims[k]);
+        const row = document.querySelector(`[data-claim-row="${k}"]`), val = document.querySelector(`[data-claim-val="${k}"]`), req = document.querySelector(`[data-req-tag="${k}"]`);
+        row.classList.toggle('is-blinded', !d);
+        val.textContent = (!d && s >= 2) ? '[BLINDED / HIDDEN]' : m.value;
+        if (req) { req.classList.toggle('is-missing', m.required && !d); req.textContent = (m.required && !d) ? 'Missing Required' : 'Required'; }
+        const rr = document.querySelector(`[data-res-row="${k}"]`), rv = document.querySelector(`[data-res-val="${k}"]`), rq = document.querySelector(`[data-res-req="${k}"]`);
+        rr.classList.toggle('is-blinded', !d); rr.classList.toggle('is-missing-req', m.required && !d);
+        rv.textContent = d ? m.value : '[BLINDED]';
+        rq.textContent = m.required ? (d ? 'Required · Pass' : 'Required · Missing') : 'Optional';
+      });
+      document.getElementById('panel-wallet').classList.toggle('is-visible', s <= 2);
+      document.getElementById('panel-vp').classList.toggle('is-visible', s === 3);
+      document.getElementById('panel-verifier').classList.toggle('is-visible', s === 4);
+      document.getElementById('vp-vc1-summary').textContent = `${vc1Shown} disclosed, ${4 - vc1Shown} blinded · Gov Sig intact`;
+      document.getElementById('vp-vc2-summary').textContent = `${vc2Shown} disclosed, ${4 - vc2Shown} blinded · Uni Sig intact`;
+      const outTitle = document.getElementById('output-title'), outPill = document.getElementById('output-status-pill');
+      if (s <= 2) { outTitle.textContent = s === 1 ? 'Holder Wallet & Verifier Request' : 'Selective Disclosure Filter'; outPill.className = reqMissing ? 'status-pill is-fail' : 'status-pill is-neutral'; outPill.textContent = `Required: ${reqMet}/2 Disclosed`; }
+      else if (s === 3) { outTitle.textContent = 'VP Envelope (Bundled & Signed)'; outPill.className = reqMissing ? 'status-pill is-fail' : 'status-pill'; outPill.textContent = reqMissing ? 'Warning: Required Claim Blinded' : 'Ready to Present'; }
+      else { outTitle.textContent = 'Verifier Resolution & Checks'; outPill.className = reqMissing ? 'status-pill is-fail' : 'status-pill'; outPill.textContent = reqMissing ? 'Rejected: Missing Required Claim' : 'Verified: All Checks Passed'; }
+    }
+    tabButtons.forEach(b => b.addEventListener('click', () => { state.step = Number(b.dataset.step); updateViz(); }));
+    document.getElementById('btn-prev').addEventListener('click', () => { state.step = Math.max(1, state.step - 1); updateViz(); });
+    document.getElementById('btn-next').addEventListener('click', () => { state.step = Math.min(4, state.step + 1); updateViz(); });
+    claimSwitches.forEach(sw => sw.addEventListener('change', e => { state.claims[e.target.dataset.claim] = e.target.checked; updateViz(); }));
+    updateViz();
+  </script>
+</body>
+</html>
