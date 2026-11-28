@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import lifecycleHtml from './vc-lifecycle-widget.html';
+import vcToVpHtml from './vc-to-vp-widget.html';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1646,7 +1648,7 @@ function Slide13({ goToSlide }) {
 }
 
 // ============================================================================
-// SLIDE REGISTRY (13 SLIDES)
+// SLIDE REGISTRY (15 SLIDES)
 // ============================================================================
 function SlideLifecycle() {
   return (
@@ -1659,9 +1661,9 @@ function SlideLifecycle() {
       />
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <iframe
-          src="./vc-lifecycle-widget.html"
+          srcDoc={lifecycleHtml}
           title="Verifiable Credential Lifecycle Architecture"
-          className="w-full h-[580px] border-0"
+          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
         />
       </div>
     </div>
@@ -1679,9 +1681,9 @@ function SlideVCtoVP() {
       />
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <iframe
-          src="./vc-to-vp-widget.html"
+          srcDoc={vcToVpHtml}
           title="Verifiable Credentials to Presentation Flow"
-          className="w-full h-[580px] border-0"
+          style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
         />
       </div>
     </div>
@@ -1910,7 +1912,7 @@ export default function App() {
             >
               <div className="px-6 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-extrabold text-slate-900">Slide Overview (13 Slides)</h3>
+                  <h3 className="text-lg font-extrabold text-slate-900">Slide Overview ({SLIDES.length} Slides)</h3>
                   <p className="text-xs text-slate-500">Click any slide to jump directly · Press Esc to close</p>
                 </div>
                 <button
