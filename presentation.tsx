@@ -347,8 +347,8 @@ function Slide2() {
               {...cardSpring(idx * 0.07)}
               whileHover={{ y: -5 }}
               className={`rounded-2xl p-6 flex flex-col justify-between bg-white border shadow-sm transition-all ${c.isVC
-                  ? 'border-emerald-400 ring-2 ring-emerald-500/20 shadow-lg shadow-emerald-500/10'
-                  : 'border-slate-200 hover:border-blue-300'
+                ? 'border-emerald-400 ring-2 ring-emerald-500/20 shadow-lg shadow-emerald-500/10'
+                : 'border-slate-200 hover:border-blue-300'
                 }`}
             >
               <div>
@@ -627,8 +627,8 @@ function Slide4() {
                 whileHover={{ y: -4 }}
                 onClick={() => setActiveIdx(idx)}
                 className={`rounded-2xl bg-white border p-5 flex flex-col justify-between cursor-pointer transition-all shadow-sm ${isActive
-                    ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
-                    : 'border-slate-200 hover:border-emerald-300'
+                  ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
+                  : 'border-slate-200 hover:border-emerald-300'
                   }`}
               >
                 <div>
@@ -770,8 +770,8 @@ function Slide5() {
                 whileHover={{ x: 4 }}
                 onClick={() => setActiveLayer(idx)}
                 className={`rounded-2xl border p-4 cursor-pointer transition-all bg-white shadow-sm ${active
-                    ? 'border-violet-600 ring-2 ring-violet-500/20 bg-violet-50/40'
-                    : 'border-slate-200 hover:border-violet-300'
+                  ? 'border-violet-600 ring-2 ring-violet-500/20 bg-violet-50/40'
+                  : 'border-slate-200 hover:border-violet-300'
                   }`}
               >
                 <div className="flex items-center justify-between">
@@ -810,8 +810,8 @@ function Slide5() {
                   key={ex.label}
                   onClick={() => setActiveUri(idx)}
                   className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${activeUri === idx
-                      ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-violet-300'
+                    ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-violet-300'
                     }`}
                 >
                   {ex.label}
@@ -890,8 +890,8 @@ function Slide6() {
               <button
                 onClick={() => setMinimalMode((m) => !m)}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border flex items-center gap-2 cursor-pointer transition-all ${minimalMode
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                    : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-emerald-400'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-emerald-400'
                   }`}
               >
                 {minimalMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -901,8 +901,8 @@ function Slide6() {
               <button
                 onClick={() => setTampered((t) => !t)}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border flex items-center gap-2 cursor-pointer transition-all ${tampered
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-orange-50 text-orange-700 border-orange-300 hover:bg-orange-500 hover:text-white'
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-orange-50 text-orange-700 border-orange-300 hover:bg-orange-500 hover:text-white'
                   }`}
               >
                 {tampered ? <RotateCcw className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
@@ -1418,8 +1418,8 @@ function Slide11() {
                   key={s.num}
                   onClick={() => setStep(s.num)}
                   className={`px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-all ${step === s.num
-                      ? 'bg-orange-600 text-white border-orange-600'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-orange-300'
+                    ? 'bg-orange-600 text-white border-orange-600'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-orange-300'
                     }`}
                 >
                   {s.label}
@@ -1649,15 +1649,15 @@ function Slide13({ goToSlide }) {
 }
 
 // ============================================================================
-// SLIDE REGISTRY (16 SLIDES)
+// SLIDE REGISTRY (17 SLIDES)
 // ============================================================================
 function SlideLifecycle() {
   return (
     <div className="h-full flex flex-col justify-center">
       <SlideHeader
         badge="Foundations · Interactive"
-        title="Verifiable Credential Lifecycle & Selective VP"
-        subtitle="Step through Registry, Issuance, Request, Selective Disclosure, and Dual-Check Verification."
+        headline="Verifiable Credential Lifecycle & Selective VP"
+        subline="Step through Registry, Issuance, Request, Selective Disclosure, and Dual-Check Verification."
         accent="blue"
       />
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
@@ -1676,8 +1676,8 @@ function SlideVCtoVP() {
     <div className="h-full flex flex-col justify-center">
       <SlideHeader
         badge="Foundations · Interactive"
-        title="Multi-VC Bundling &amp; Selective Presentation"
-        subtitle="Combine claims from multiple VCs into one Verifiable Presentation with holder binding."
+        headline="Multi-VC Bundling & Selective Presentation"
+        subline="Combine claims from multiple VCs into one Verifiable Presentation with holder binding."
         accent="blue"
       />
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
@@ -1696,8 +1696,8 @@ function SlideInjiArch() {
     <div className="h-full flex flex-col justify-center">
       <SlideHeader
         badge="Q1 · Inji · Interactive"
-        title="MOSIP Inji System Architecture"
-        subtitle="Explore OpenID4VCI issuance, OpenID4VP online verification, and PixelPass / BLE offline verification."
+        headline="MOSIP Inji System Architecture"
+        subline="Explore OpenID4VCI issuance, OpenID4VP online verification, and PixelPass / BLE offline verification."
         accent="emerald"
       />
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
@@ -1706,6 +1706,136 @@ function SlideInjiArch() {
           title="MOSIP Inji Architecture Diagram"
           style={{ width: '100%', height: 'min(540px, calc(100vh - 240px))', border: 0, display: 'block' }}
         />
+      </div>
+    </div>
+  );
+}
+
+function SlideAdaptation() {
+  const [activeLayer, setActiveLayer] = useState(0);
+
+  const layers = [
+    {
+      id: 0,
+      tag: '01 · Data & Records',
+      title: 'Existing DB / EHR / SIS',
+      unchanged: 'PostgreSQL, MySQL, Bahmni / OpenMRS, or University SIS keeps owning records and workflows.',
+      adapter: 'Add a read-only SQL view or REST DataProviderPlugin in Inji Certify that maps rows into VC claims.',
+      bridge: 'SQL View / Plugin → JSON-LD VC Template',
+      example: 'In our KU-VC stack, Certify queries student_records in PostgreSQL via scope SQL—zero EHR/SIS rewrite.',
+      accent: 'blue',
+    },
+    {
+      id: 1,
+      tag: '02 · Identity & Auth',
+      title: 'Existing Login / SSO / OTP',
+      unchanged: 'Campus SSO, hospital staff/patient login, or national ID portal stays the primary authentication UI.',
+      adapter: 'Expose standard OIDC / OAuth 2.0 tokens (or plug into eSignet) with credential-specific scopes.',
+      bridge: 'Existing IdP → Scoped OAuth 2.0 Access Token',
+      example: 'auth-service issues RS256 OIDC tokens + JWKS directly to Mimoto/Wallet without migrating passwords.',
+      accent: 'indigo',
+    },
+    {
+      id: 2,
+      tag: '03 · Signing & Trust',
+      title: 'Drop-in Issuer & Registry',
+      unchanged: 'Legacy portals do not need custom cryptography, DID resolution, or W3C proof-suite logic.',
+      adapter: 'Deploy Inji Certify alongside existing apps; publish Ed25519/RSA public keys at /.well-known/did.json.',
+      bridge: 'Inji Certify + did:web + StatusList2021',
+      example: 'Existing admin portals trigger issuance/revocation via REST while Certify handles signing & StatusList2021.',
+      accent: 'emerald',
+    },
+    {
+      id: 3,
+      tag: '04 · Verifier & Offline',
+      title: 'Progressive Rollout Channels',
+      unchanged: 'Paper workflows, counter desks, and employer/pharmacy portals continue working during transition.',
+      adapter: 'Embed Inji Verify QR/REST checks in verifier desks; issue PixelPass QR PDFs alongside Inji Wallet.',
+      bridge: 'Inji Wallet / Printed QR ↔ Inji Verify (Online or BLE)',
+      example: 'Clinics without constant internet still verify signed PixelPass QRs offline using cached did:web keys.',
+      accent: 'coral',
+    },
+  ];
+
+  const current = layers[activeLayer];
+  const palette = ACCENTS[current.accent] || ACCENTS.blue;
+
+  return (
+    <div className="h-full flex flex-col">
+      <SlideHeader
+        badge="Adaptation · Brownfield Integration"
+        headline="How existing systems adapt without a rip-and-replace."
+        subline="Keep existing databases, EHRs, and login portals intact—wrap them with 4 thin, standards-based seams."
+        accent="emerald"
+      />
+
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Left: 4 Clickable Integration Seams */}
+        <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
+          {layers.map((layer, idx) => {
+            const isSelected = idx === activeLayer;
+            const p = ACCENTS[layer.accent] || ACCENTS.blue;
+            return (
+              <button
+                key={layer.id}
+                onClick={() => setActiveLayer(idx)}
+                className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer bg-white ${
+                  isSelected ? `${p.ring} shadow-md` : 'border-slate-200 hover:border-slate-300 shadow-sm'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full border ${p.pill}`}>
+                    {layer.tag}
+                  </span>
+                  <ArrowRight className={`w-4 h-4 ${isSelected ? p.text : 'text-slate-400'}`} />
+                </div>
+                <div className="text-sm font-extrabold text-slate-900">{layer.title}</div>
+                <div className="text-xs font-mono text-slate-500 mt-0.5">{layer.bridge}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right: Detailed Adaptation Blueprint */}
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between gap-3.5">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className={`text-xs font-mono font-bold uppercase px-2.5 py-1 rounded-full border ${palette.pill}`}>
+                {current.tag}
+              </span>
+              <span className="text-xs font-mono text-slate-500">{current.bridge}</span>
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-900 mb-3">{current.title}</h3>
+
+            <div className="space-y-3">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-[11px] font-mono font-bold uppercase text-slate-500 mb-1">
+                  1. What Stays Untouched (System of Record)
+                </div>
+                <p className="text-sm text-slate-800 leading-snug">{current.unchanged}</p>
+              </div>
+
+              <div className={`p-3.5 rounded-xl border ${palette.softBox}`}>
+                <div className="text-[11px] font-mono font-bold uppercase mb-1">
+                  2. Thin Adapter Added
+                </div>
+                <p className="text-sm leading-snug font-medium">{current.adapter}</p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <div className="text-[11px] font-mono font-bold uppercase text-emerald-700 mb-1">
+                  3. Concrete Pattern (Implemented in KU-VC)
+                </div>
+                <p className="text-sm text-emerald-950 leading-snug">{current.example}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-mono">
+            <span>Incremental migration: 1 credential type at a time</span>
+            <span>Zero legacy DB downtime</span>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1726,8 +1856,9 @@ const SLIDES = [
   { id: 12, badge: 'Q4 · KU Research', title: 'Research Tracks for Kathmandu University', accent: 'indigo', Component: Slide9 },
   { id: 13, badge: 'Q5 · Health Use Case', title: 'Flagship Use Case: Paper vs. VCs', accent: 'coral', Component: Slide10 },
   { id: 14, badge: 'Q5 · Health Use Case', title: 'Step-by-Step Pipeline Architecture', accent: 'coral', Component: Slide11 },
-  { id: 15, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
-  { id: 16, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
+  { id: 15, badge: 'Adaptation', title: 'Adapting Existing Systems (No Rip-and-Replace)', accent: 'emerald', Component: SlideAdaptation },
+  { id: 16, badge: 'Feasibility', title: 'Quick 1-Day Local Feasibility Check', accent: 'emerald', Component: Slide12 },
+  { id: 17, badge: 'Summary', title: 'Key Takeaways & Discussion', accent: 'blue', Component: Slide13 },
 ];
 
 // ============================================================================
